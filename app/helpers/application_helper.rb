@@ -19,10 +19,12 @@ module ApplicationHelper
 
   private
 
-  # A Vite entry's script and its static imports, or nil when the manifest lacks it.
+  # nil when the manifest lacks the entry. Not `resolve_entries`: its missing-entry
+  # error digests the watched files inside a process-wide Dir.chdir block, which
+  # raises when two requests overlap. vite_ruby has no public lookup that returns nil.
   def vite_entry_files(name)
-    ViteRuby.instance.manifest.resolve_entries(name).values_at(:scripts, :imports).flatten
-  rescue ViteRuby::MissingEntrypointError
-    nil
+    manifest = ViteRuby.instance.manifest
+    entry = manifest.send(:lookup, name)
+    [ entry, *manifest.import_chunks_for(entry) ].pluck("file") if entry
   end
 end

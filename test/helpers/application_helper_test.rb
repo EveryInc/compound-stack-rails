@@ -38,6 +38,21 @@ class ApplicationHelperTest < ActionView::TestCase
     end
   end
 
+  # vite_ruby's missing-entry error digests the watched files inside a process-wide
+  # Dir.chdir block, which raises when two requests overlap (see
+  # test/initializers/inertia_version_thread_safety_test.rb).
+  test "a component without a chunk never makes vite_ruby digest the watched files" do
+    builder = ViteRuby.instance.builder
+    manifest.refresh
+    ViteRuby.config.define_singleton_method(:auto_build) { false } # as in production
+    builder.define_singleton_method(:last_build_metadata) { |**| raise "digested the watched files" }
+
+    assert_predicate inertia_page_preload_tag("nope/missing"), :blank?
+  ensure
+    ViteRuby.config.singleton_class.send(:remove_method, :auto_build)
+    builder.singleton_class.send(:remove_method, :last_build_metadata)
+  end
+
   test "emits nothing while the Vite dev server runs" do
     ViteRuby.instance.define_singleton_method(:dev_server_running?) { true }
 

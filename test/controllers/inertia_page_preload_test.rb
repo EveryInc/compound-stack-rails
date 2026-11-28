@@ -41,18 +41,16 @@ class InertiaPagePreloadTest < ActionDispatch::IntegrationTest
   end
 
   test "a page without a chunk still renders" do
-    original = ViteRuby.instance.manifest.method(:resolve_entries)
-    ViteRuby.instance.manifest.define_singleton_method(:resolve_entries) do |*names, **options|
-      names = names.map { |name| name.to_s.sub("pages/", "no_such_pages/") }
-      original.call(*names, **options)
-    end
+    chunk = chunk("auth/sign_in")
+    without_page = ViteRuby.instance.manifest.refresh.except("pages/auth/sign_in.tsx")
+    ViteRuby.instance.manifest.define_singleton_method(:manifest) { without_page }
 
     get new_session_path
 
     assert_response :success
-    assert_not_includes preloaded_hrefs, chunk("auth/sign_in")
+    assert_not_includes preloaded_hrefs, chunk
   ensure
-    ViteRuby.instance.manifest.singleton_class.send(:remove_method, :resolve_entries)
+    ViteRuby.instance.manifest.singleton_class.send(:remove_method, :manifest)
   end
 
   private
