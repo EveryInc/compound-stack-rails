@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# The iOS app of this Rails app (docs/modules/instant_record.md). On a Mac with Xcode:
+#
+#   bin/native app NAME [--server URL] [--screen NAME] [--bundle-id ID] [--force]
+#                              write the iOS app to native/ios/NAME
+#   bin/native build [TARGET]  compile the models and screens: iphonesimulator (default) or iphoneos
+#   bin/native doctor [TARGET] check the compilers
+#
+# The compilers' paths are in config/instant_record_toolchain.env, or in the file
+# INSTANT_RECORD_TOOLCHAIN names.
+set -euo pipefail
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+
+command=${1:-}
+case "$command" in
+  app | build | doctor) shift ;;
+  *) sed -n '2,10s/^# \{0,1\}//p' bin/native; exit 1 ;;
+esac
+
+export BUNDLE_GEMFILE="$PWD/native/Gemfile"
+# The same versions as the app's, but for the one gem.
+cp Gemfile.lock native/Gemfile.lock
+bundle install --quiet
+
+case "$command" in
+  app) bin/rails generate native_app "$@" ;;
+  build) bin/rails "instant_record:native[${1:-iphonesimulator}]" ;;
+  doctor) bin/rails "instant_record:doctor[${1:-iphonesimulator}]" ;;
+esac

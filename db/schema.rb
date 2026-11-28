@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_09_25_013702) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_28_090000) do
   create_table "geneva_drive_step_executions", force: :cascade do |t|
     t.datetime "canceled_at"
     t.datetime "completed_at"
@@ -61,6 +61,74 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_25_013702) do
     t.index ["state"], name: "index_geneva_drive_workflows_on_state"
     t.index ["type", "hero_type", "hero_id"], name: "index_geneva_drive_workflows_unique_ongoing", unique: true, where: "state NOT IN ('finished', 'canceled') AND allow_multiple = 0"
     t.index ["type"], name: "index_geneva_drive_workflows_on_type"
+  end
+
+  create_table "instant_record_applied_mutations", force: :cascade do |t|
+    t.string "mutation_id", null: false
+    t.text "result_payload"
+    t.datetime "created_at", null: false
+    t.index ["mutation_id"], name: "index_instant_record_applied_mutations_on_mutation_id", unique: true
+  end
+
+  create_table "instant_record_changes", force: :cascade do |t|
+    t.string "record_type", null: false
+    t.string "record_id", null: false
+    t.string "operation", null: false
+    t.integer "version", default: 0, null: false
+    t.text "attributes_payload"
+    t.datetime "created_at", null: false
+    t.string "scope"
+    t.string "partition"
+    t.index ["partition", "id"], name: "index_instant_record_changes_on_partition_and_id"
+    t.index ["record_type", "record_id"], name: "index_instant_record_changes_on_record_type_and_record_id"
+  end
+
+  create_table "instant_record_outbox", id: :string, force: :cascade do |t|
+    t.string "record_type", null: false
+    t.string "record_id", null: false
+    t.string "operation", null: false
+    t.text "changes_payload"
+    t.integer "base_version", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.datetime "release_at"
+    t.text "rollback_payload"
+    t.index ["release_at"], name: "index_instant_record_outbox_on_release_at"
+  end
+
+  create_table "instant_record_sync_metadata", primary_key: "key", id: :string, force: :cascade do |t|
+    t.string "value"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
+  create_table "instant_record_sync_notices", id: :string, force: :cascade do |t|
+    t.string "mutation_id"
+    t.string "kind", null: false
+    t.string "record_type", null: false
+    t.string "record_id", null: false
+    t.string "operation", null: false
+    t.string "reason", default: "", null: false
+    t.text "attempted_changes"
+    t.text "server_attributes"
+    t.integer "server_version", default: 0, null: false
+    t.datetime "dismissed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["dismissed_at", "created_at"], name: "idx_on_dismissed_at_created_at_56c2ef3c71"
+    t.index ["mutation_id"], name: "index_instant_record_sync_notices_on_mutation_id"
+    t.index ["record_type", "record_id"], name: "index_instant_record_sync_notices_on_record_type_and_record_id"
+  end
+
+  create_table "notes", id: :string, force: :cascade do |t|
+    t.string "user_id"
+    t.string "title", null: false
+    t.text "body"
+    t.integer "server_version", default: 0, null: false
+    t.string "sync_state", default: "synced", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_notes_on_user_id"
   end
 
   create_table "sessions", force: :cascade do |t|

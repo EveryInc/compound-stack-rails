@@ -23,5 +23,12 @@ this file is the tie-breaker. Keep entries short; link to module docs for depth.
 - **WebMCP** — the browser API (`document.modelContext.registerTool`) through which a
   page offers typed tools to an agent driving the tab. Here it is signed-in
   only, and each call goes through `POST /webmcp/tools/:name`.
+- **Syncable model** — a model that includes `InstantRecord::Syncable` and is in the
+  `InstantRecord.sync` allowlist: its rows are also in a database on their owner's
+  phone. See [docs/modules/instant_record.md](docs/modules/instant_record.md).
+- **Screen** — a Ruby class in `app/screens/` that draws a native iOS screen. It is
+  compiled for the phone and run as Ruby in tests.
+- **Island** — what `local_first` in the routes lets be compiled for the phone: the
+  screens and what they reach, and no other part of the app.
 - **Born-complete** — a fresh clone of the template already lists every module in
   its manifest, so it starts fully adopted.

@@ -1,0 +1,19 @@
+# frozen_string_literal: true
+
+# The app's own Gemfile with one gem swapped, for compiling the native library
+# and nothing else (bin/native, docs/modules/instant_record.md). instant_record 0.3.0
+# does not compile with the compilers it names; its main branch does, from this
+# commit on. Servers and tests keep the release.
+#
+# Delete this file when the release after 0.3.0 compiles.
+INSTANT_RECORD_COMMIT = "06b9c62e91bf6c2f34f3cbb1eefa1bb8106712a8"
+
+app = File.expand_path("../Gemfile", __dir__)
+line = /^gem "instant_record".*$/
+source = File.read(app)
+raise "#{app} names no instant_record" unless source.match?(line)
+
+swapped = source
+  .sub(line, %(gem "instant_record", github: "kieranklaassen/instant_record", ref: "#{INSTANT_RECORD_COMMIT}"))
+  .sub('file: ".ruby-version"', 'file: "../.ruby-version"')
+instance_eval(swapped, app)

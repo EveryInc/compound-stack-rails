@@ -26,6 +26,14 @@ Rails.application.routes.draw do
   post "webmcp/tools/:name" => "webmcp_tools#create", as: :webmcp_tool,
     constraints: { name: /[A-Za-z0-9_.\-]{1,128}/ }, defaults: { format: :json }
 
+  # Sync for native apps (docs/modules/instant_record.md): four doors, and only
+  # for someone signed in. SyncSession is in config/initializers/instant_record.rb.
+  constraints(SyncSession) { mount InstantRecord::Engine => InstantRecord::DEFAULT_MOUNT_PATH }
+
+  # What is compiled for the phone: app/screens and what they reach. Without
+  # this line it would be the whole app.
+  local_first :notes
+
   # Defines the root path route ("/")
   root "home#index"
 end

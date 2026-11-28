@@ -35,11 +35,13 @@ class WebmcpTest < ActionDispatch::IntegrationTest
     get root_path
     assert_select "meta[http-equiv=origin-trial]", count: 0
 
-    ENV[Webmcp::ORIGIN_TRIAL_ENV] = "TokenA== TokenB=="
+    config = Rails.application.config.x.webmcp
+    assert_equal Webmcp.origin_trial_tokens, config.origin_trial_tokens
+    config.origin_trial_tokens = Webmcp.origin_trial_tokens({ Webmcp::ORIGIN_TRIAL_ENV => "TokenA== TokenB==" })
     get root_path
     assert_select "meta[http-equiv=origin-trial][content=?]", "TokenA=="
     assert_select "meta[http-equiv=origin-trial][content=?]", "TokenB=="
   ensure
-    ENV.delete(Webmcp::ORIGIN_TRIAL_ENV)
+    config.origin_trial_tokens = Webmcp.origin_trial_tokens
   end
 end

@@ -49,3 +49,7 @@
 # Ignore Docker-related files
 /.dockerignore
 /Dockerfile*
+
+# The native iOS app is not part of a server.
+/native/
+/config/instant_record_toolchain.env

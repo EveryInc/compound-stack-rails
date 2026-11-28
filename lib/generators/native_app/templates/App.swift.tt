@@ -1,0 +1,76 @@
+import InstantRecordNative
+import SwiftUI
+
+/// <%= app_name %> on iPhone. Its screens are Ruby, in app/screens. This file names the
+/// first one, and says where the app keeps its data and syncs.
+///
+/// Launch argument:
+///   -server <%= options[:server] %>   another Rails app
+@main
+struct <%= app_name %>App: App {
+    @StateObject private var account: Account
+
+    init() {
+        let server = (UserDefaults.standard.string(forKey: "server") ?? "<%= options[:server] %>")
+            .trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+        _account = StateObject(wrappedValue: Account(server: server))
+    }
+
+    var body: some Scene {
+        WindowGroup { RootView(account: account) }
+    }
+}
+
+/// The sign-in, or the app.
+struct RootView: View {
+    @ObservedObject var account: Account
+    @State private var host: AppHost?
+
+    var body: some View {
+        switch account.state {
+        case .signedOut:
+            SignInView(account: account)
+        case .leaving:
+            ProgressView("Signing out")
+        case .left:
+            ContentUnavailableView("Signed out", systemImage: "person.crop.circle.badge.checkmark",
+                                   description: Text("Swipe the app away in the app switcher, and open it again to sign in."))
+        case .signedIn:
+            if let host {
+                AppView(host: host)
+            } else {
+                Color.clear.onAppear { host = start() }
+            }
+        }
+    }
+
+    // Once in a process: the compiled library boots once.
+    private func start() -> AppHost {
+        // Views written in SwiftUI that a screen asks for by name
+        // (`swift "Name" do ... end`) are registered here.
+        var views = Screens()
+        views.register("SignOut") { _, _ in SignOutButton(account: account) }
+
+        let store = AppHost.Store(database: account.database.path, endpoint: account.server + "<%= mount_path %>")
+        let credentials = account.credentials
+        let network = SyncNetwork(credentials: credentials)
+        // It asks for what changed every few seconds. The gem's own event stream
+        // follows redirects, with the session in hand.
+        let host = AppHost(engine: LibraryEngine(), root: Route("<%= options[:screen] %>"), views: views, store: { _ in store },
+                           follows: false, exchange: { [weak account] request in
+            // Nothing is asked in nobody's name: that is the same as no network.
+            guard let cookie = credentials.cookie else { return Transport.offline }
+            let answer = network.exchange(request, cookie: cookie)
+            // These doors are not there for someone with no session. (The library also
+            // asks for a /shell, which is not there for anyone.)
+            let line = request.prefix { $0 != "\n" }
+            if answer.hasPrefix("404\n") || answer.hasPrefix("401\n"),
+               ["/bootstrap", "/events", "/mutations"].contains(where: { line.contains("<%= mount_path %>\($0)") }) {
+                Task { @MainActor in account?.sessionEnded(cookie) }
+            }
+            return answer
+        }, pace: SyncSchedule.Pace(poll: 5))
+        host.start()
+        return host
+    }
+}

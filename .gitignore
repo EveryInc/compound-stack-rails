@@ -46,3 +46,9 @@
 /node_modules
 /public/vite*
 *.local
+
+# The native iOS app (docs/modules/instant_record.md): generated per machine, and
+# where this machine's compilers are.
+/native/ios/
+/native/Gemfile.lock
+/config/instant_record_toolchain.env

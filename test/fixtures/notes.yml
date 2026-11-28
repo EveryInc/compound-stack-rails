@@ -1,0 +1,13 @@
+mine:
+  id: 0b0e7d1c-5f55-4d6e-9d43-0a7c5f1f0001
+  user_id: <%= ActiveRecord::FixtureSet.identify(:one).to_s.inspect %>
+  title: Mine
+  body: Written by one
+  server_version: 1
+
+theirs:
+  id: 0b0e7d1c-5f55-4d6e-9d43-0a7c5f1f0002
+  user_id: <%= ActiveRecord::FixtureSet.identify(:two).to_s.inspect %>
+  title: Theirs
+  body: A secret of two
+  server_version: 1

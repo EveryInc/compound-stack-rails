@@ -5,6 +5,11 @@ native iOS/Android apps (native tab bars, navigation, sheets, push
 notifications) without Swift/Kotlin. Works with any Rails frontend, including
 this template's Inertia/React stack.
 
+> **Going native?** [instant_record](instant_record.md) is the recommended path: screens
+> in Ruby with stock iOS controls, that work offline. Choose ruby_native to put the
+> existing web pages in a native shell, for Android, or where an experimental
+> compiler is out of the question.
+
 ## What this module is
 
 Ruby Native is a **paid, per-app product** ($299+/year), so the template ships
