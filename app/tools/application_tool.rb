@@ -7,8 +7,9 @@
 #
 # Subclasses implement `#call` and return a String or anything JSON-serializable;
 # raise ApplicationTool::Error for a failure the agent should read (it becomes
-# an `isError` result, never a 500). `user` is the signed-in user the call acts
-# as — tools never run without one.
+# an `isError` result, never a 500). Any other exception is reported to
+# `Rails.error` and the agent sees only "Internal error". `user` is the
+# signed-in user the call acts as — tools never run without one.
 class ApplicationTool < MCP::Tool
   class Error < StandardError; end
 
@@ -19,6 +20,11 @@ class ApplicationTool < MCP::Tool
     text_response(new(user:, arguments:).call)
   rescue Error => e
     error_response(e.message)
+  rescue => e
+    # MCP::Server answers "Internal error" and drops the exception, so report it
+    # here. Name the tool only: arguments and server context can hold user content.
+    Rails.error.report(e, handled: true, context: { tool: tool_name })
+    raise
   end
 
   def self.text_response(value)

@@ -5,6 +5,13 @@ Human-readable index of the agent-executable entries under
 instructions an agent applies to a downstream app — see the README there for the
 filter+apply algorithm.
 
+## 0.10.2
+
+- **0.10.2-001** · _fix_ · webmcp — [Report unexpected tool exceptions](docs/changelog/0.10.2-001-report-tool-exceptions.md).
+  An exception inside a tool, other than `ApplicationTool::Error`, vanished
+  behind "Internal error". It is now reported once through `Rails.error` with
+  the tool name, and without the tool's arguments, as context.
+
 ## 0.8.1
 
 - **0.8.1-001** · _fix_ · deploy — [Drop the SQLite file precompile leaves in the image](docs/changelog/0.8.1-001-drop-precompile-sqlite.md).

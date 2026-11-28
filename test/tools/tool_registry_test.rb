@@ -54,4 +54,46 @@ class ToolRegistryTest < ActiveSupport::TestCase
     assert result[:isError]
     assert_match(/sign in/i, result[:content].first[:text])
   end
+
+  class FlakyTool < ApplicationTool
+    tool_name "test_flaky"
+    description "Raises: expectedly on request, unexpectedly otherwise."
+    input_schema(properties: { text: { type: "string" }, expected: { type: "boolean" } }, required: [ "text" ], additionalProperties: false)
+
+    def call
+      raise Error, "Try something else." if arguments[:expected]
+
+      raise "boom"
+    end
+  end
+
+  def call_flaky(**arguments)
+    stub_const(ToolRegistry, :TOOLS, [ FlakyTool ]) do
+      ToolRegistry.call("test_flaky", arguments:, user: @user)
+    end
+  end
+
+  test "an unexpected exception is reported once, handled, with only the tool name as context" do
+    result = nil
+    reports = capture_error_reports { result = call_flaky(text: "private words") }
+
+    assert_equal 1, reports.size
+    report = reports.first
+    assert_equal "boom", report.error.message
+    assert report.handled?
+    assert_equal "test_flaky", report.context[:tool]
+    assert_empty report.context.keys & %i[ arguments request server_context user ]
+    assert_no_match(/private words|#{Regexp.escape(@user.email_address)}/, report.context.inspect)
+
+    assert_equal({ content: [ { type: "text", text: "Internal error" } ], isError: true }, result)
+  end
+
+  test "ApplicationTool::Error and bad arguments are answers, not reports" do
+    reports = capture_error_reports do
+      assert_equal "Try something else.", call_flaky(text: "hi", expected: true)[:content].first[:text]
+      assert call_flaky(text: 1)[:isError]
+    end
+
+    assert_empty reports
+  end
 end
