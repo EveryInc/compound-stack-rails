@@ -30,7 +30,7 @@ module Authentication
     end
 
     def request_authentication
-      session[:return_to_after_authenticating] = request.url
+      session[:return_to_after_authenticating] = request.url if request.get?
       redirect_to new_session_path
     end
 
@@ -39,9 +39,12 @@ module Authentication
     end
 
     def start_new_session_for(user)
+      previous_session = find_session_by_cookie
+
       user.sessions.create!(user_agent: request.user_agent, ip_address: request.remote_ip).tap do |session|
         Current.session = session
         cookies.signed.permanent[:session_id] = { value: session.id, httponly: true, same_site: :lax }
+        previous_session&.destroy
       end
     end
 

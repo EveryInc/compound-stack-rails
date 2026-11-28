@@ -28,6 +28,6 @@ class SessionsController < InertiaController
 
   def destroy
     terminate_session
-    redirect_to new_session_path, status: :see_other
+    redirect_to new_session_path, status: :see_other, inertia: { clear_history: true }
   end
 end
