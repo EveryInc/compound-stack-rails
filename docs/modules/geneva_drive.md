@@ -63,7 +63,7 @@ instructions below (or the 0.4.0 changelog entry), verify them, and only then ad
    `geneva_drive_step_executions.workflow_id` foreign key before the generated
    SQLite parent-table swap and restore it afterward with `on_delete: :cascade`;
    otherwise the drop deletes existing step history. Run `bin/rails db:migrate`,
-   then confirm all three Geneva Drive tables and their partial unique indexes appear
+   then confirm all three Geneva Drive tables and their unique indexes appear
    in `db/schema.rb`.
 5. Merge this task into the shared recurring anchor for every environment:
 
@@ -214,8 +214,8 @@ upgrade:
   development machine, against a five-second busy timeout. On PostgreSQL,
   `add_index` blocks writes to step executions for the build, and the foreign key
   briefly locks workflows. With millions of rows there, pause workers for it, or
-  add the `signal_id` column and a concurrent index in an earlier migration of
-  your own; the generated migration skips both when the column exists.
+  add `signal_id` (the type of the workflows primary key) and a concurrent index
+  in an earlier migration of your own; the generated migration skips both when the column exists.
 - **Rollback:** `db:rollback` drops `geneva_drive_signals` with every stored
   signal, and leaves `signal_id`, `waiting_since` and the index in place, because
   the generated `column_exists?` guards are also true on the way down. Workflow
