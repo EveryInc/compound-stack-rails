@@ -25,7 +25,7 @@ Three small changes to the `auth` module, with tests and a template 0.12.0 recor
 
 ### Problem Frame
 
-Sign-out keeps the Inertia history encrypted under its existing key. The return address is stored for every verb, although sign-in always redirects with a GET. Signing in again adds a session row and leaves the earlier one.
+Sign-out does not ask Inertia to clear its history. The return address is stored for every verb, although sign-in always redirects with a GET. Signing in again adds a session row and leaves the earlier one.
 
 ### Requirements
 
