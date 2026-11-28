@@ -13,6 +13,10 @@ created only by `bin/rails users:create`.
   authenticated unless it opts out** with `allow_unauthenticated_access`.
   Framework endpoints (e.g. `/up`) inherit from `ApplicationController` and stay
   public.
+- Sign-out clears Inertia's encrypted page history (`clear_history`).
+- The address to return to after sign-in is stored for GET requests only.
+- A browser has at most one `Session` row: signing in again replaces the row its
+  cookie pointed to. Rows from other devices stay.
 - Operational hardening: a 72-byte password guard (bcrypt truncates silently past
   that), a 12-byte minimum, a byte-identical `"Invalid email or password."` for
   both unknown-email and wrong-password (no enumeration oracle), and sign-in
@@ -47,8 +51,11 @@ created only by `bin/rails users:create`.
 4. Harden `SessionsController#create`: generic failure message + an owned
    `RATE_LIMIT_STORE = ActiveSupport::Cache::MemoryStore.new` passed to
    `rate_limit(..., store:)`.
-5. Delete any registration route; add `lib/tasks/users.rake`.
-6. `bin/rails db:migrate`.
+5. Apply the session changes in
+   [0.12.0-001](../changelog/0.12.0-001-sign-out-history-return-url-session-rows.md):
+   `clear_history` on sign-out, GET-only return address, one session row per browser.
+6. Delete any registration route; add `lib/tasks/users.rake`.
+7. `bin/rails db:migrate`.
 
 ## Verify adoption
 

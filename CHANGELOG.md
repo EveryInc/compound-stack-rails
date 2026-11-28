@@ -5,6 +5,13 @@ Human-readable index of the agent-executable entries under
 instructions an agent applies to a downstream app — see the README there for the
 filter+apply algorithm.
 
+## 0.12.0
+
+- **0.12.0-001** · _fix_ · auth — [Sign-out history, return address, and session rows](docs/changelog/0.12.0-001-sign-out-history-return-url-session-rows.md).
+  Sign-out clears Inertia's encrypted page history, only a GET request is kept
+  as the address to return to after sign-in, and signing in again replaces the
+  browser's previous session row.
+
 ## 0.8.1
 
 - **0.8.1-001** · _fix_ · deploy — [Drop the SQLite file precompile leaves in the image](docs/changelog/0.8.1-001-drop-precompile-sqlite.md).
