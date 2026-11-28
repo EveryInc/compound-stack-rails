@@ -96,4 +96,17 @@ class ToolRegistryTest < ActiveSupport::TestCase
 
     assert_empty reports
   end
+
+  test "a cancelled call is not a report" do
+    tool = Class.new(FlakyTool) do
+      tool_name "test_cancelled"
+      def call = raise(MCP::CancelledError.allocate)
+    end
+
+    reports = capture_error_reports do
+      assert_raises(MCP::CancelledError) { tool.call(server_context: { user: @user }, text: "hi") }
+    end
+
+    assert_empty reports
+  end
 end

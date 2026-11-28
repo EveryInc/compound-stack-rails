@@ -20,6 +20,8 @@ class ApplicationTool < MCP::Tool
     text_response(new(user:, arguments:).call)
   rescue Error => e
     error_response(e.message)
+  rescue MCP::CancelledError
+    raise # the SDK's control flow, not a failure
   rescue => e
     # MCP::Server answers "Internal error" and drops the exception, so report it
     # here. Name the tool only: arguments and server context can hold user content.
