@@ -132,6 +132,8 @@ instances can still reach it. To take a step out, declare `removed_step :name` i
 its place: executions already scheduled for it are skipped. Delete that line once
 `OnboardingWorkflow.removed_steps_in_flight` is empty. A workflow already paused
 on a step that was deleted outright continues with `workflow.resume_at!(:step)`.
+Do not call `resume!` on it: that raises but leaves it `ready` with nothing
+scheduled. To recover, call `workflow.pause!`, then `workflow.resume_at!(:step)`.
 
 A step can wait for an external event with `step :name, wait_for: :event`, and
 `workflow.signal!(:event, payload: {...}, idempotency_key: id)` delivers it.
@@ -211,30 +213,26 @@ upgrade:
 - **Locks:** on SQLite it adds a table, two nullable columns and one index, and
   rebuilds no populated table. The index build scans step executions while
   holding the write lock: about 0.25 seconds for one million rows (500 MB) on a
-  development machine, against a five-second busy timeout. On PostgreSQL,
-  `add_index` blocks writes to step executions for the build, and the foreign key
-  briefly locks workflows. With millions of rows there, pause workers for it, or
-  add `signal_id` (the type of the workflows primary key) and a concurrent index
-  in an earlier migration of your own; the generated migration skips both when the column exists.
-- **Rollback:** stop every web and worker process, then run both commands before
-  starting any of them again (a server container migrates up as it boots):
+  development machine, against a five-second busy timeout. On PostgreSQL
+  it is one transaction: the foreign key blocks writes to workflows, and adding
+  the columns blocks reads and writes of step executions, until the index build
+  finishes. With millions of rows, stop web and workers for it, or add `signal_id`
+  (the type of the workflows primary key) and a concurrent index in an earlier
+  migration of your own; the generated migration skips both when the column exists.
+- **Rollback:** going back to 0.6 is supported only while no code uses `wait_for:`,
+  signals or another 0.9-only API (0.6 ignores `wait_for:` and runs the step at
+  once), and no signal data exists. Stop web and workers; while still on 0.9 this
+  must print `false` twice:
 
   ```sh
-  bin/rails db:migrate:down:primary VERSION=20261128162305 # the app's own signals migration
-  bin/rails runner 'GenevaDrive::StepExecution.where.not(signal_id: nil).update_all(signal_id: nil)'
+  bin/rails runner 'steps = GenevaDrive::StepExecution; p GenevaDrive::Signal.exists?, steps.where.not(signal_id: nil).or(steps.where(state: "waiting")).exists?'
   ```
 
-  With a single database, as in development, the first is
-  `db:migrate:down VERSION=…`. It drops `geneva_drive_signals` with every stored
-  signal, and leaves `signal_id`, `waiting_since` and the index in place, because
-  the generated `column_exists?` guards are also true on the way down. The second
-  clears the old `signal_id` values: the recreated table can reuse ids, and a step
-  that keeps an old value can run with another workflow's signal. After migrating
-  up again, a step whose signal was deleted waits until it is sent again.
-  Everything else in workflow and step-execution rows is untouched.
-- **Going back to 0.6 code:** keep the new schema; 0.6 ignores it. First finish,
-  skip or cancel every step execution in state `waiting`. 0.6 does not know that
-  state and drops the step's job, so the workflow stalls without an error.
+  Otherwise restore the backup taken before the migration, losing later writes, or
+  fix forward. 0.6 ignores the new schema. To drop the signals table, run
+  `bin/rails db:migrate:down:primary VERSION=20261128162305` (the app's own version;
+  `db:migrate:down` with a single database) before changing the gem. The two
+  step-execution columns stay.
 
 ## License
 
