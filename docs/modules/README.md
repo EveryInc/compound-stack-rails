@@ -20,7 +20,8 @@ or registered-but-undocumented.
 | [serialization](serialization.md) | Hand-written prop hashes (Alba parked) | U9 |
 | [riffrec](riffrec.md) | Feedback capture, no-op & secret-free | U10 |
 | [agent-conventions](agent-conventions.md) | AGENTS.md + docs conventions | U11 |
-| [ruby_native](ruby_native.md) | Native iOS/Android via rubynative.com, doc-first | — |
+| [instant_record](instant_record.md) | Native iOS screens in Ruby, offline and synced; the recommended native path | — |
+| [ruby_native](ruby_native.md) | Native iOS/Android shell via rubynative.com, doc-first | — |
 | [copse](copse.md) | Per-app/worktree dev hostnames, ports, DBs | — |
 | [geneva_drive](geneva_drive.md) | Durable, resumable Active Job workflows | — |
 | [pwa](pwa.md) | Installable PWA: manifest, Inertia-safe service worker, offline page | — |

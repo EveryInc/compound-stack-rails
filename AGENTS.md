@@ -54,6 +54,18 @@ surfaces** (see [docs/modules/webmcp.md](docs/modules/webmcp.md)):
   the one sanctioned exception to "no parallel JSON API"; do not add others for tools.
 - MCP clients get the same tools from `ToolRegistry.mcp_server(user:)`.
 
+## Native iOS (InstantRecord)
+
+Native screens are Ruby in `app/screens/`, over models in `InstantRecord.sync`
+(see [docs/modules/instant_record.md](docs/modules/instant_record.md)):
+
+- The sync engine is mounted behind `SyncSession`, with an allowlist of doors and one
+  of models. It is for a database on a phone, not an API: pages never call it.
+- A syncable model needs an owner: `sync_scope`, a required owner in `server_only`, and
+  `upcast_outbox` cut to the columns a phone may set. A row with no owner syncs to
+  everyone.
+- `bin/native app|build` makes the iOS app on a Mac. CI tests the Ruby half only.
+
 ## Deploying
 
 Kamal 2.12+, fully env-driven. See **[DEPLOYING.md](DEPLOYING.md)** for the
@@ -65,7 +77,7 @@ config. Secrets resolve at deploy time via shell indirection — none are commit
 
 - **[docs/modules/](docs/modules/)** — one doc per adoptable module (frontend,
   auth, jobs, testing, ci, deploy, ruby_llm, serialization, riffrec,
-  ruby_native, copse, geneva_drive, pwa, feature_flags, webmcp, agent-conventions), each
+  ruby_native, copse, geneva_drive, pwa, feature_flags, webmcp, instant_record, agent-conventions), each
   with its file boundary and an "Adopt into an existing app" section.
 - **[docs/solutions/](docs/solutions/)** — durable, dated write-ups of solved
   problems (YAML frontmatter; see the README there).

@@ -64,7 +64,8 @@ signed-in user, so they use the session and a CSRF token.
 - `app/controllers/webmcp_tools_controller.rb`
 - `config/routes.rb`: the `webmcp_tool` route (`post "webmcp/tools/:name"`)
 - `app/controllers/inertia_controller.rb`: the `webmcp` `inertia_share`
-- `config/initializers/webmcp.rb`, the origin-trial `<meta>` loop in
+- `config/initializers/webmcp.rb` (which sets `config.x.webmcp.origin_trial_tokens`), the
+  origin-trial `<meta>` loop over it in
   `app/views/layouts/application.html.erb`, and `WEBMCP_ORIGIN_TRIAL_TOKEN` in
   `config/deploy.yml`
 - `app/frontend/lib/webmcp.ts`, `app/frontend/lib/webmcp_provider.tsx`,

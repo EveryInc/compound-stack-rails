@@ -23,5 +23,12 @@ module CompoundStackRails
     #
     # config.time_zone = "Central Time (US & Canada)"
     # config.eager_load_paths << Rails.root.join("extras")
+
+    # InstantRecord (docs/modules/instant_record.md). Here and not in the
+    # initializer: the gem would already have mounted itself, for everyone.
+    config.instant_record.mount_path = false
+    # A phone asks what changed, gets it and asks again. A stream that waits for
+    # more holds one of Puma's threads.
+    config.instant_record.sse_window_seconds = 0
   end
 end

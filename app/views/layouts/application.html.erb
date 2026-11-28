@@ -12,7 +12,7 @@
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
     <%# WebMCP origin trial (webmcp module): one public, origin-bound token per host; none when unset. %>
-    <% Webmcp.origin_trial_tokens.each do |token| %>
+    <% Rails.application.config.x.webmcp.origin_trial_tokens.each do |token| %>
       <meta http-equiv="origin-trial" content="<%= token %>">
     <% end %>
 

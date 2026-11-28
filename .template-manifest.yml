@@ -8,7 +8,7 @@
 # to the modules listed here, applies them in order, and bumps template_version.
 # See docs/changelog/README.md and docs/template-manifest.md.
 
-template_version: "0.8.1"
+template_version: "0.13.0"
 
 # module name -> the template_version at which this app adopted it.
 modules:
@@ -28,3 +28,4 @@ modules:
   pwa: "0.5.0"
   feature_flags: "0.6.0"
   webmcp: "0.8.0"
+  instant_record: "0.13.0"

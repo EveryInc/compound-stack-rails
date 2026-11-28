@@ -18,3 +18,7 @@ module Webmcp
     env[ORIGIN_TRIAL_ENV].to_s.split(/[\s,]+/).grep(TOKEN_FORMAT)
   end
 end
+
+# The layout reads the configuration, not the module: the layout is also compiled
+# for native apps (docs/modules/instant_record.md), where this module is not.
+Rails.application.config.x.webmcp.origin_trial_tokens = Webmcp.origin_trial_tokens

@@ -152,6 +152,10 @@ GEM
     image_processing (2.1.0)
     inertia_rails (3.22.0)
       railties (>= 6)
+    instant_record (0.3.0)
+      prism (~> 1.0)
+      rails (~> 8.0)
+      sqlite3 (~> 2.1)
     io-console (0.9.4)
     irb (1.18.0)
       pp (>= 0.6.0)
@@ -429,6 +433,7 @@ PLATFORMS
   arm-linux-gnu
   arm-linux-musl
   arm64-darwin-24
+  arm64-darwin-27
   x86_64-linux
   x86_64-linux-gnu
   x86_64-linux-musl
@@ -444,6 +449,7 @@ DEPENDENCIES
   geneva_drive (~> 0.6.0)
   image_processing (~> 2.1)
   inertia_rails
+  instant_record (~> 0.3.0)
   kamal
   mcp (~> 1.6)
   propshaft
@@ -521,6 +527,7 @@ CHECKSUMS
   i18n (1.15.2) sha256=00f9eb62412fe593b2a65a97daa75300d37abb8f7202ec748e94b6d46a9dd1b5
   image_processing (2.1.0) sha256=ca3814b1b909fc5fab68b261c50eaffef11e29a6907143e9cf1efc14b6dc6f47
   inertia_rails (3.22.0) sha256=39c20120de472015d2831fa461f8a09672c68e91c41d3d660e0b1d16b787b7b1
+  instant_record (0.3.0) sha256=321faed7e46b27e3a12ff273413c9e0e019edb732ae076dc30c1f4bc744f48ee
   io-console (0.9.4) sha256=a403304f32928ee85e56d457b4612ca43f2703b561a3258844992bd24085fbb1
   irb (1.18.0) sha256=de9454a0703a54704b9811a5ef31a60c86949fbf4013fcf244fabc7c775248e3
   json (2.21.2) sha256=1f1d3b7cf2b3ba1a69beca0bb6db13d5438b80bff3cd54cdaaa620b9b07c1c6a

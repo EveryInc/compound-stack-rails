@@ -5,6 +5,13 @@ Human-readable index of the agent-executable entries under
 instructions an agent applies to a downstream app — see the README there for the
 filter+apply algorithm.
 
+## 0.13.0
+
+- **0.13.0-001** · _feat_ · instant_record — [Add InstantRecord module](docs/changelog/0.13.0-001-add-instant-record-module.md).
+  Native iOS apps from this app's Ruby: syncable models behind the session, with
+  an allowlist of doors and of models, screens in `app/screens`, and a generator for an
+  iOS app that signs in. The recommended native path; `ruby_native` stays.
+
 ## 0.8.1
 
 - **0.8.1-001** · _fix_ · deploy — [Drop the SQLite file precompile leaves in the image](docs/changelog/0.8.1-001-drop-precompile-sqlite.md).

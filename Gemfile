@@ -50,6 +50,9 @@ gem "geneva_drive", "~> 0.6.0"
 # them to MCP clients and to WebMCP browser agents (docs/modules/webmcp.md)
 gem "mcp", "~> 1.6"
 
+# Local-first models and native iOS screens in Ruby (docs/modules/instant_record.md)
+gem "instant_record", "~> 0.3.0"
+
 # Vite integration for the app/frontend build pipeline
 gem "vite_rails"
 
