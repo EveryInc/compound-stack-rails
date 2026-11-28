@@ -450,7 +450,7 @@ DEPENDENCIES
   rails (~> 8.1.4)
   rubocop-rails-omakase
   ruby-vips (~> 2.2)
-  ruby_llm (~> 2.2)
+  ruby_llm (~> 2.2.3)
   selenium-webdriver
   solid_cable
   solid_cache

@@ -8,10 +8,10 @@ filter+apply algorithm.
 ## 0.11.1
 
 - **0.11.1-001** · _fix_ · ruby_llm — [ruby_llm 2.2 and real token counts](docs/changelog/0.11.1-001-ruby-llm-2-2.md).
-  `~> 2.2` (2.2.3). The `chat.ruby_llm` subscriber logged a `RubyLLM::Tokens`
-  object; it now logs the counts of the completion, or `unknown`. An app that
-  stores chats runs the 2.1 and then the 2.2 schema upgrade; a template-shaped
-  app runs neither generator.
+  `~> 2.2.3`. The `chat.ruby_llm` subscriber logged a `RubyLLM::Tokens`
+  object; it now logs the counts of the completion, or `unknown`. Only for
+  an app with no RubyLLM tables; an app that stores chats skips it and a person
+  takes that upgrade.
 
 ## 0.8.1
 

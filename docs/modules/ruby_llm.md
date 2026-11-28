@@ -1,6 +1,6 @@
 # Module: ruby_llm
 
-`ruby_llm` (~> 2.2) is a first-class default: a unified API over OpenAI,
+`ruby_llm` (~> 2.2.3) is a first-class default: a unified API over OpenAI,
 Anthropic, and Gemini. It boots test-safe with no keys — each provider is simply
 unavailable until a key is set.
 
@@ -28,7 +28,7 @@ unavailable until a key is set.
 
 ## Files (the module boundary)
 
-- `Gemfile` — `gem "ruby_llm", "~> 2.2"`
+- `Gemfile` — `gem "ruby_llm", "~> 2.2.3"`
 - `config/initializers/ruby_llm.rb`
 - `.env.example` — the `OPENAI_API_KEY` / `ANTHROPIC_API_KEY` / `GEMINI_API_KEY` /
   `RUBY_LLM_MODEL` / `RUBY_LLM_REQUEST_TIMEOUT` placeholder names.
@@ -36,7 +36,7 @@ unavailable until a key is set.
 
 ## Adopt into an existing app
 
-1. `bundle add ruby_llm --version "~> 2.2"`.
+1. `bundle add ruby_llm --version "~> 2.2.3"`.
 2. Copy `config/initializers/ruby_llm.rb` and the `.env.example` LLM entries.
 3. Set at least one provider key in `ENV` or credentials to make a provider live.
 
