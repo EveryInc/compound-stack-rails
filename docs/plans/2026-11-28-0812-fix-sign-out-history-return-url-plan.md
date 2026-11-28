@@ -41,7 +41,7 @@ No dependency, lockfile, schema, or CI change. No change to the cookie or the JS
 ## Planning Contract
 
 - KTD1. Use the gem's `redirect_to ..., inertia: { clear_history: true }`. 3.22.0 and 3.23.0 both keep it in the session until a render. 3.23.0 leaves the key out when false, so tests assert only `true`.
-- KTD2. Guard with `request.get?`; Rails reports HEAD as not GET.
+- KTD2. Guard with `request.request_method == "GET"`, which excludes HEAD; Brakeman warns on a bare `request.get?`.
 - KTD3. Find the previous row first, create the new one, then destroy the previous one, so a failed create leaves the browser signed in. A failed password attempt never reaches this code.
 
 ## Implementation Units
