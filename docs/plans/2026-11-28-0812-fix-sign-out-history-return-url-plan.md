@@ -11,8 +11,8 @@ date: 2026-11-28
 
 ## Goal Capsule
 
-- **Objective:** Signing out clears the browser's page history, signing in lands on a page that can be opened, and a browser has at most one session.
-- **Means:** One line each in `SessionsController#destroy` and `request_authentication`, and a small change in `start_new_session_for` (KTD1, KTD2, KTD3).
+- **Objective:** Signing out clears the browser's page history, signing in lands on a page that can be opened, and signing in again replaces the browser's previous session.
+- **Means:** Small changes in `SessionsController`, `terminate_session`, `request_authentication` and `start_new_session_for` (KTD1, KTD2, KTD3).
 - **Authority:** The request, then `AGENTS.md`, then this plan.
 - **Stop conditions:** A fix that needs a dependency or lockfile change.
 - **Execution profile:** One PR, merged by the owner.
@@ -29,7 +29,7 @@ Sign-out does not ask Inertia to clear its history. The return address is stored
 
 ### Requirements
 
-- R1. Sign-out redirects to sign-in with 303, and the next Inertia page carries `clearHistory: true`.
+- R1. Sign-out redirects to sign-in with 303, and the next Inertia page carries `clearHistory: true`, also when the session row is already gone.
 - R2. The return address is stored for GET requests only.
 - R3. Starting a session removes the row the browser's cookie pointed to; every other row stays.
 - R4. The change is recorded as template 0.12.0 for the `auth` module.
@@ -57,8 +57,12 @@ No dependency, lockfile, schema, or CI change. No change to the cookie or the JS
   - GET a gated page, sign in: that page.
   - HEAD a gated page, sign in: root.
   - Sign in twice in one browser: one row, not the first one.
+  - Sign out with the row gone, and with no cookie: 303 and `clearHistory` is true.
+  - Sign out without a CSRF token: rejected.
+  - Sign in as another user in the same browser: the first user's row goes, others stay.
+  - Sign in again: the new row is created before the previous one is removed.
   - Sign in again with a second device's row present: that row survives.
-- **Verification:** Each test fails with its own change reverted, except the GET and other-device tests, which guard existing behavior.
+- **Verification:** Each test fails with its own change reverted, except the GET, CSRF and failed sign-in tests, which guard existing behavior.
 
 ### U2. Template record
 

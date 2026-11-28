@@ -58,10 +58,12 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "require_authentication redirects an unauthenticated request away from a gated action" do
-    # destroy is gated (only new/create allow unauthenticated access).
-    delete session_path
+    with_gated_page do
+      patch "/gated"
 
-    assert_redirected_to new_session_path
+      assert_response :redirect
+      assert_redirected_to new_session_path
+    end
   end
 
   test "destroy terminates the session when signed in" do
@@ -69,6 +71,7 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
 
     delete session_path
 
+    assert_empty @user.sessions.reload
     assert_redirected_to new_session_path
     assert_empty cookies[:session_id]
   end
@@ -82,6 +85,41 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     follow_redirect!
     assert_inertia_component "auth/sign_in"
     assert_equal true, inertia_page["clearHistory"]
+  end
+
+  test "destroy clears the history when the session row is already gone" do
+    sign_in_with_password
+    @user.sessions.destroy_all
+
+    delete session_path
+
+    assert_response :see_other
+    assert_redirected_to new_session_path
+    assert_empty cookies[:session_id]
+    follow_redirect!
+    assert_equal true, inertia_page["clearHistory"]
+  end
+
+  test "destroy clears the history without a session cookie" do
+    delete session_path
+
+    assert_response :see_other
+    assert_redirected_to new_session_path
+    follow_redirect!
+    assert_equal true, inertia_page["clearHistory"]
+  end
+
+  test "destroy rejects a request without a CSRF token" do
+    sign_in_with_password
+    forgery_protection = ActionController::Base.allow_forgery_protection
+    ActionController::Base.allow_forgery_protection = true
+
+    assert_no_difference -> { Session.count } do
+      delete session_path
+      assert_response :unprocessable_content
+    end
+  ensure
+    ActionController::Base.allow_forgery_protection = forgery_protection
   end
 
   test "a GET is the return address after signing in" do
@@ -131,6 +169,28 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     assert Session.exists?(other_device.id)
   end
 
+  test "signing in as another user removes this browser's previous row only" do
+    other_device = @user.sessions.create!
+    sign_in_with_password
+    first = @user.sessions.where.not(id: other_device.id).sole
+
+    sign_in_with_password users(:two)
+
+    assert_not Session.exists?(first.id)
+    assert_equal [ other_device ], @user.sessions.to_a
+    assert_equal 1, users(:two).sessions.count
+  end
+
+  test "signing in again creates the new row before removing the previous one" do
+    sign_in_with_password
+    writes = []
+    record = ->(*, payload) { writes << $1 if payload[:sql] =~ /\A(INSERT|DELETE)\b.*\bsessions\b/m }
+
+    ActiveSupport::Notifications.subscribed(record, "sql.active_record") { sign_in_with_password }
+
+    assert_equal %w[ INSERT DELETE ], writes
+  end
+
   test "a failed sign-in keeps this browser's session row" do
     sign_in_with_password
 
@@ -139,15 +199,15 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  # The app ships no gated GET or PATCH action, so these tests route to their own.
+  # The app ships no gated Inertia action, so these tests route to their own.
   class GatedController < InertiaController
     def show = head(:ok)
     def update = head(:ok)
   end
 
   private
-    def sign_in_with_password
-      post session_path, params: { email_address: @user.email_address, password: PASSWORD }
+    def sign_in_with_password(user = @user)
+      post session_path, params: { email_address: user.email_address, password: PASSWORD }
     end
 
     def inertia_page

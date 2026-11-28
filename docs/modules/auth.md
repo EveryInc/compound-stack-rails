@@ -13,10 +13,13 @@ created only by `bin/rails users:create`.
   authenticated unless it opts out** with `allow_unauthenticated_access`.
   Framework endpoints (e.g. `/up`) inherit from `ApplicationController` and stay
   public.
-- Sign-out clears Inertia's encrypted page history (`clear_history`).
+- Sign-out clears Inertia's encrypted page history (`clear_history`). It runs
+  without a session too, so this holds when the row is already gone; CSRF
+  protection still applies.
 - The address to return to after sign-in is stored for GET requests only.
-- A browser has at most one `Session` row: signing in again replaces the row its
-  cookie pointed to. Rows from other devices stay.
+- Signing in again removes the `Session` row the browser's cookie pointed to,
+  whichever user it belonged to, once the new row exists. Rows from other devices
+  stay.
 - Operational hardening: a 72-byte password guard (bcrypt truncates silently past
   that), a 12-byte minimum, a byte-identical `"Invalid email or password."` for
   both unknown-email and wrong-password (no enumeration oracle), and sign-in
@@ -53,7 +56,7 @@ created only by `bin/rails users:create`.
    `rate_limit(..., store:)`.
 5. Apply the session changes in
    [0.12.0-001](../changelog/0.12.0-001-sign-out-history-return-url-session-rows.md):
-   `clear_history` on sign-out, GET-only return address, one session row per browser.
+   `clear_history` on sign-out, GET-only return address, replacing the browser's previous session row.
 6. Delete any registration route; add `lib/tasks/users.rake`.
 7. `bin/rails db:migrate`.
 
