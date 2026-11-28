@@ -17,6 +17,11 @@ with SSR wired but off by default.
   `data-server-rendered`, so **SSR turns on with no entrypoint change**. SSR is
   disabled by default; `config/initializers/inertia_ssr_timeout.rb` bounds the SSR
   HTTP call. See `INERTIA_SSR_ENABLED` / `npm run build:ssr`.
+- The layout preloads the code of the page it renders:
+  `inertia_page_preload_tag` (in `ApplicationHelper`) looks the page up in Vite's
+  manifest and emits a `modulepreload` for its chunk and for the imports the
+  entry's tags do not already load. It emits nothing under the Vite dev server or
+  for a page without a chunk.
 - Split `tsconfig.app.json` / `tsconfig.node.json` and `npm run check`
   (tsc ×2 + Vitest). TypeScript pinned to `^5.7` (the stable end of the fleet's
   drift), not the generator's 7.x.
@@ -25,6 +30,7 @@ with SSR wired but off by default.
 
 - `app/frontend/**` (entrypoints, pages, lib, styles, ssr, types, test setup)
 - `app/controllers/inertia_controller.rb`, `app/controllers/application_controller.rb`
+- `app/helpers/application_helper.rb` (`inertia_page_preload_tag`)
 - `config/initializers/inertia_rails.rb`, `config/initializers/inertia_ssr_timeout.rb`
 - `vite.config.ts`, `config/vite.json`, `tsconfig*.json`, `package.json`
 - `app/views/layouts/application.html.erb`, `Procfile.dev`, `bin/dev`, `bin/vite`
@@ -36,9 +42,15 @@ with SSR wired but off by default.
 2. Pin TypeScript to `^5.7`; add the split tsconfig + `npm run check`.
 3. Add the SSR keys + `inertia_ssr_timeout.rb`, and the `data-server-rendered`
    branch in the entrypoint (SSR stays off).
+4. Add `inertia_page_preload_tag` to `ApplicationHelper` and call it in the layout
+   right after the Inertia entry tag, with the `page` local's component. Pass
+   `entry:` and `pages:` when the app names or places them differently.
 
 ## Verify adoption
 
 - `bin/dev` boots web + Vite; `GET /` renders an Inertia page (200 + component).
 - `npm run check` is green; `bin/rails test test/controllers/home_controller_test.rb`
   and `test/initializers/inertia_ssr_timeout_test.rb` pass.
+- `test/helpers/application_helper_test.rb` and
+  `test/controllers/inertia_page_preload_test.rb` pass after
+  `bin/vite build --mode test`.

@@ -5,6 +5,12 @@ Human-readable index of the agent-executable entries under
 instructions an agent applies to a downstream app — see the README there for the
 filter+apply algorithm.
 
+## 0.14.0
+
+- **0.14.0-001** · _feat_ · frontend — [Preload the Inertia page's chunk](docs/changelog/0.14.0-001-preload-inertia-page-chunk.md).
+  The layout emits a `modulepreload` for the chunk of the page being rendered, so
+  the browser no longer waits for the entry to run before it asks for the page.
+
 ## 0.8.1
 
 - **0.8.1-001** · _fix_ · deploy — [Drop the SQLite file precompile leaves in the image](docs/changelog/0.8.1-001-drop-precompile-sqlite.md).
