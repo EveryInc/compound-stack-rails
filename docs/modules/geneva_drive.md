@@ -216,10 +216,22 @@ upgrade:
   briefly locks workflows. With millions of rows there, pause workers for it, or
   add `signal_id` (the type of the workflows primary key) and a concurrent index
   in an earlier migration of your own; the generated migration skips both when the column exists.
-- **Rollback:** `db:rollback` drops `geneva_drive_signals` with every stored
+- **Rollback:** stop every web and worker process, then run both commands before
+  starting any of them again (a server container migrates up as it boots):
+
+  ```sh
+  bin/rails db:migrate:down:primary VERSION=20261128162305 # the app's own signals migration
+  bin/rails runner 'GenevaDrive::StepExecution.where.not(signal_id: nil).update_all(signal_id: nil)'
+  ```
+
+  With a single database, as in development, the first is
+  `db:migrate:down VERSION=…`. It drops `geneva_drive_signals` with every stored
   signal, and leaves `signal_id`, `waiting_since` and the index in place, because
-  the generated `column_exists?` guards are also true on the way down. Workflow
-  and step-execution rows are untouched and migrating up again works.
+  the generated `column_exists?` guards are also true on the way down. The second
+  clears the old `signal_id` values: the recreated table can reuse ids, and a step
+  that keeps an old value can run with another workflow's signal. After migrating
+  up again, a step whose signal was deleted waits until it is sent again.
+  Everything else in workflow and step-execution rows is untouched.
 - **Going back to 0.6 code:** keep the new schema; 0.6 ignores it. First finish,
   skip or cancel every step execution in state `waiting`. 0.6 does not know that
   state and drops the step's job, so the workflow stalls without an error.

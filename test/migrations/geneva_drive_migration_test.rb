@@ -58,7 +58,12 @@ class GenevaDriveMigrationTest < ActiveSupport::TestCase
       assert_empty connection.select_rows("PRAGMA foreign_key_check")
 
       held_execution = GenevaDrive::Workflow.find(held).current_execution
-      [ failed, held ].each { |id| GenevaDrive::Workflow.find(id).resume! }
+      clear_enqueued_jobs
+      [ failed, held ].each do |id|
+        workflow = GenevaDrive::Workflow.find(id)
+        workflow.resume!
+        assert_enqueued_with job: GenevaDrive::PerformStepJob, args: [ workflow.reload.current_execution.id ]
+      end
       assert_equal held_execution, GenevaDrive::Workflow.find(held).current_execution
       assert_equal 1, GenevaDrive::HousekeepingJob.perform_now.fetch(:stuck_in_progress_recovered)
 
