@@ -74,7 +74,7 @@ class RubyLlmInitializerTest < ActiveSupport::TestCase
 
   private
 
-  def default_model = Regexp.escape(RubyLLM.config.default_model)
+  def default_model = Regexp.escape(RubyLLM.chat.model.id)
 
   def capture_log
     io = StringIO.new
