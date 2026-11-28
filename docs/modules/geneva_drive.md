@@ -231,7 +231,9 @@ upgrade:
   Otherwise fix forward. Revert the whole upgrade commit, migration file included,
   and leave the database as it is: 0.6 ignores the new table and columns. Do not
   restore a backup or drop the table to roll back: restored steps can run again,
-  and 0.6 cannot boot past the migration file once it is pending.
+  and 0.6 cannot boot past the migration file once it is pending. To upgrade again
+  later, revert that revert so the original migration file returns: a newly
+  generated one fails because its table already exists.
 
 ## License
 
