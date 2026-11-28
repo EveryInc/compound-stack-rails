@@ -61,6 +61,10 @@ export default function WebmcpProvider({ initialManifest, children }: WebmcpProv
     }
   }, [])
 
+  useEffect(() => {
+    if (!manifest) reloader.current?.stop()
+  }, [manifest])
+
   useWebmcpTools(
     manifest,
     useCallback(() => reloader.current?.request(), []),

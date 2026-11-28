@@ -53,9 +53,11 @@ agent driving a signed-in user's tab can call them.
   after. Read-only tools, error results, network failures and cancelled calls
   do not reload. The reload never cancels the user's visits or submits: it
   starts only when no Inertia visit is in flight, and is cancelled and tried
-  again when a visit overtakes it. Local component state (`useForm` values
+  again (up to five times per write) when any visit but a prefetch overtakes
+  it. Signing out drops it. Local component state (`useForm` values
   included), scroll and the validation errors on the page stay. A reload that
-  fails shows nothing.
+  fails shows nothing. One answered with a 409 location (after a deploy, the
+  asset version differs) does nothing: the user's next visit loads the new page.
 - **Origin trial**: `WEBMCP_ORIGIN_TRIAL_TOKEN` (one public, origin-bound token
   per production host, whitespace- or comma-separated) becomes
   `<meta http-equiv="origin-trial">` tags; none when unset.
@@ -176,7 +178,8 @@ end
   until it is requested again, a merged or infinite-scroll list starts over at
   its first page, and a flash message on screen goes away. It is not a partial
   reload with `except`, because that would append merged lists a second time
-  and evaluate every optional prop.
+  and evaluate every optional prop. While it carries validation errors over,
+  Inertia's global `error` event fires again.
 - **Keep names stable.** Agents and MCP clients cache tool names. Rename a tool
   by adding the new one and removing the old one in a later release.
 - **The spec is still moving.** The draft moved the model context from `navigator` to

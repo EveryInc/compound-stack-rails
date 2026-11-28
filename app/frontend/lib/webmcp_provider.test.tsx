@@ -138,6 +138,23 @@ describe('WebmcpProvider', () => {
       expect(reload).not.toHaveBeenCalled()
     })
 
+    it('drops a pending reload on sign-out', async () => {
+      vi.useFakeTimers()
+      const stub = installModelContext()
+      stubResult()
+      render(<WebmcpProvider initialManifest={manifest}>page</WebmcpProvider>)
+
+      await stub.invoke('list_notes')
+      navigate({ webmcp: null })
+      await vi.runAllTimersAsync()
+      expect(reload).not.toHaveBeenCalled()
+
+      navigate({ webmcp: manifest })
+      await stub.invoke('list_notes')
+      await vi.runAllTimersAsync()
+      expect(reload).toHaveBeenCalledTimes(1)
+    })
+
     it('drops a pending reload on unmount', async () => {
       vi.useFakeTimers()
       const stub = installModelContext()

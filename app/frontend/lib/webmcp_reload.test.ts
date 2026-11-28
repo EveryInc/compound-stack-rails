@@ -1,6 +1,6 @@
 // Drives Inertia's real router over a fake HTTP client, because the point of
 // the reloader is what Inertia does to visits that overlap it.
-import { http, type HttpRequestConfig, type HttpResponse, type Page, router } from '@inertiajs/core'
+import { http, HttpCancelledError, type HttpRequestConfig, type HttpResponse, type Page, router } from '@inertiajs/core'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPropsReloader, type PropsReloader } from './webmcp_reload'
 
@@ -42,6 +42,7 @@ beforeAll(() => {
   http.setClient({
     request: (config) =>
       new Promise<HttpResponse>((resolve, reject) => {
+        config.signal!.addEventListener('abort', () => reject(new HttpCancelledError()))
         const respondRaw = async (response: Partial<HttpResponse>) => {
           resolve({ status: 200, data: '', headers: {}, ...response })
           await settle()
@@ -184,12 +185,110 @@ describe('createPropsReloader', () => {
     expect(url(sent[1]!)).toBe('/notes?tab=b')
   })
 
-  it('shares the wire with a background refresh of the same URL', async () => {
+  it('does not overwrite a same-URL partial reload that starts during it', async () => {
     reloader.request()
     await coalesced()
-    router.reload({ only: ['notes'] })
+    router.reload({ only: ['details'] })
+    await settle()
+    expect(sent.map(aborted)).toEqual([true, false])
+
+    await sent[1]!.respond({ details: 'fetched by user' })
+    await sent[0]!.respond({ notes: ['stale'] })
+    expect(shown().page.props).toMatchObject({ notes: ['old'], details: 'fetched by user' })
+
+    await coalesced()
+    expect(sent).toHaveLength(3)
+  })
+
+  it('does not cancel itself when a before listener changes the visit URL', async () => {
+    const off = router.on('before', ({ detail: { visit } }) => {
+      visit.url.searchParams.set('v', '1')
+    })
+    reloader.request()
+    await coalesced()
+    off()
+    await coalesced()
+    expect(sent.map(url)).toEqual(['/notes?v=1'])
+    expect(aborted(sent[0]!)).toBe(false)
+  })
+
+  it('does not cancel itself when the address ends in a bare "?"', async () => {
+    router.replace({ url: '/notes?' })
+    await settle()
+    reloader.request()
+    await coalesced()
+    await coalesced()
+    expect(sent).toHaveLength(1)
+    expect(aborted(sent[0]!)).toBe(false)
+  })
+
+  it('keeps going when a prefetch starts during it', async () => {
+    reloader.request()
+    await coalesced()
+    router.prefetch('/other', {}, { cacheFor: 1000 })
     await settle()
     expect(sent.map(aborted)).toEqual([false, false])
+    await sent[1]!.respond({})
+  })
+
+  it('stops retrying when every attempt is cancelled, until the next write', async () => {
+    const off = router.on('start', () => router.cancelAll())
+    reloader.request()
+    await new Promise((resolve) => setTimeout(resolve, 1200))
+    off()
+    expect(sent).toHaveLength(6) // the first attempt and five retries
+
+    reloader.request()
+    await coalesced()
+    expect(sent).toHaveLength(7)
+    router.reload({ only: ['notes'] })
+    await settle()
+    expect(aborted(sent[6]!)).toBe(true)
+    await sent[7]!.respond({ notes: ['theirs'] })
+    await coalesced()
+    expect(sent).toHaveLength(9) // retried: the write brought a new budget
+  })
+
+  describe('a 409 location response', () => {
+    const conflict = { status: 409, headers: { 'x-inertia-location': 'http://localhost:3000/notes' } }
+    let vetoed: boolean[]
+    let off: () => void
+
+    beforeEach(() => {
+      vetoed = []
+      // Registered after the reloader's listener; always prevented, as jsdom cannot navigate.
+      off = router.on('location', (event) => {
+        vetoed.push(event.defaultPrevented)
+        return false
+      })
+    })
+    afterEach(() => off())
+
+    it('to the reload does not load the page, but to the next visit does', async () => {
+      reloader.request()
+      await coalesced()
+      await sent[0]!.respondRaw(conflict)
+      await coalesced()
+      expect(sent).toHaveLength(1)
+
+      router.visit('/notes')
+      await settle()
+      await sent[1]!.respondRaw(conflict)
+      expect(vetoed).toEqual([true, false])
+    })
+
+    it('to a visit still loads the page after every attempt of the reload was cancelled', async () => {
+      const cancel = router.on('start', () => router.cancelAll())
+      reloader.request()
+      await coalesced()
+      cancel()
+      reloader.stop()
+
+      router.visit('/notes')
+      await settle()
+      await sent[sent.length - 1]!.respondRaw(conflict)
+      expect(vetoed).toEqual([false])
+    })
   })
 
   it('keeps the validation errors on the page', async () => {
@@ -246,6 +345,19 @@ describe('createPropsReloader', () => {
     reloader.request()
     await coalesced()
     expect(sent).toHaveLength(1)
+  })
+
+  it('stop cancels the reload without a retry, and the next write reloads again', async () => {
+    reloader.request()
+    await coalesced()
+    reloader.stop()
+    await coalesced()
+    expect(sent).toHaveLength(1)
+    expect(aborted(sent[0]!)).toBe(true)
+
+    reloader.request()
+    await coalesced()
+    expect(sent).toHaveLength(2)
   })
 
   it('dispose drops a pending reload and cancels one in flight', async () => {

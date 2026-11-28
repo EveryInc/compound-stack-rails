@@ -5,11 +5,16 @@ type Router = Pick<typeof inertiaRouter, 'on' | 'reload'>
 export interface PropsReloader {
   /** Ask for fresh props. Returns at once; requests close together share one reload. */
   request: () => void
+  /** Drop what is pending and cancel what is in flight, without a retry. */
+  stop: () => void
   dispose: () => void
 }
 
 /** Long enough to gather a burst of tool calls and let a finished visit's page land. */
 const COALESCE_MS = 100
+
+/** Per write, so a page whose visits keep overtaking the reload cannot loop. */
+const MAX_RETRIES = 5
 
 /**
  * Reloads the page's props in the background without disturbing the user.
@@ -25,30 +30,44 @@ export function createPropsReloader(router: Router): PropsReloader {
   const visits = new Set<object>()
   let timer: ReturnType<typeof setTimeout> | undefined
   let wanted = false
-  let own: { href: string; cancel: () => void } | null = null
+  let retries = 0
+  let own: { cancel: () => void } | null = null
   let shown: { component: string; errors: object } | null = null
 
   function request(): void {
     wanted = true
-    timer ??= setTimeout(run, COALESCE_MS)
+    retries = 0
+    retry()
   }
 
   function retry(): void {
-    if (wanted) request()
+    if (wanted) timer ??= setTimeout(run, COALESCE_MS)
+  }
+
+  function stop(): void {
+    own?.cancel()
+    wanted = false
+    clearTimeout(timer)
+    timer = undefined
   }
 
   function run(): void {
     timer = undefined
     // Whatever is in flight calls `retry` when it finishes.
-    if (!wanted || own || visits.size > 0) return
+    if (!wanted || visits.size > 0) return
     wanted = false
+    let token: { cancel: () => void }
 
     router.reload({
-      onCancelToken: (token) => {
-        own = { href: window.location.href.split('#')[0]!, cancel: token.cancel }
+      onCancelToken: (value) => {
+        token = value
+      },
+      // Runs after this reload's own `start` event, so that one cannot cancel it.
+      onStart: () => {
+        own = token
       },
       onCancel: () => {
-        wanted = true
+        if (retries++ < MAX_RETRIES) wanted = true
       },
       onFinish: () => {
         own = null
@@ -74,9 +93,9 @@ export function createPropsReloader(router: Router): PropsReloader {
   const listeners = [
     router.on('start', ({ detail: { visit } }) => {
       visits.add(visit)
-      // A background GET of the same URL (this reload, a poll, deferred props) is no conflict.
-      const background = visit.async && visit.method === 'get' && visit.url.href.split('#')[0] === own?.href
-      if (!visit.prefetch && !background) own?.cancel()
+      if (visit.prefetch) return
+      own?.cancel()
+      own = null // `cancel` does nothing once the response is in, so `onFinish` may be late
     }),
     router.on('finish', ({ detail: { visit } }) => {
       if (visits.delete(visit)) retry()
@@ -89,15 +108,17 @@ export function createPropsReloader(router: Router): PropsReloader {
       remember(page)
       own?.cancel()
     }),
+    // After a deploy the answer is a 409, which Inertia turns into a page load
+    // that would cost the user what they typed. Their own next visit does it.
+    router.on('location', () => (own ? false : undefined)),
   ]
 
   return {
     request,
+    stop,
     dispose() {
       listeners.forEach((stop) => stop())
-      own?.cancel()
-      wanted = false
-      clearTimeout(timer)
+      stop()
     },
   }
 }
