@@ -15,8 +15,17 @@ with SSR wired but off by default.
   `use_script_element_for_initial_page`, `use_data_inertia_head_attribute`.
 - A single entrypoint that branches `hydrateRoot`/`createRoot` on
   `data-server-rendered`, so **SSR turns on with no entrypoint change**. SSR is
-  disabled by default; `config/initializers/inertia_ssr_timeout.rb` bounds the SSR
-  HTTP call. See `INERTIA_SSR_ENABLED` / `npm run build:ssr`.
+  disabled by default; `config.ssr_timeout` (2 seconds, `INERTIA_SSR_TIMEOUT` to
+  override, blank means the default) bounds the SSR HTTP call, and
+  `config/initializers/inertia_ssr_reply.rb` sends a non-JSON reply down the same
+  fallback to client-side rendering as any other SSR failure. See `INERTIA_SSR_ENABLED` / `npm run build:ssr`.
+- Inertia DevTools is off (`config.devtools.enabled = false`): the gem turns it on
+  in development, which `bin/tunnel` exposes publicly.
+- With `inertia_rails` 3.23 and Inertia.js 3.6+, a tab left open across a deploy
+  no longer reloads on a background request (`router.reload`, polling, deferred
+  props). That request is dropped, so its props stop updating until the next
+  foreground visit. An app that polls should handle the router's `location`
+  event when `event.detail.versionChange` is true.
 - Split `tsconfig.app.json` / `tsconfig.node.json` and `npm run check`
   (tsc ×2 + Vitest). TypeScript pinned to `^5.7` (the stable end of the fleet's
   drift), not the generator's 7.x.
@@ -25,7 +34,7 @@ with SSR wired but off by default.
 
 - `app/frontend/**` (entrypoints, pages, lib, styles, ssr, types, test setup)
 - `app/controllers/inertia_controller.rb`, `app/controllers/application_controller.rb`
-- `config/initializers/inertia_rails.rb`, `config/initializers/inertia_ssr_timeout.rb`
+- `config/initializers/inertia_rails.rb`, `config/initializers/inertia_ssr_reply.rb`
 - `vite.config.ts`, `config/vite.json`, `tsconfig*.json`, `package.json`
 - `app/views/layouts/application.html.erb`, `Procfile.dev`, `bin/dev`, `bin/vite`
 
@@ -34,11 +43,11 @@ with SSR wired but off by default.
 1. Run the `inertia:install` generator (`--framework react --typescript --vite
    --tailwind`), then apply the house conventions above.
 2. Pin TypeScript to `^5.7`; add the split tsconfig + `npm run check`.
-3. Add the SSR keys + `inertia_ssr_timeout.rb`, and the `data-server-rendered`
+3. Add the SSR keys (with `ssr_timeout`) + `inertia_ssr_reply.rb`, and the `data-server-rendered`
    branch in the entrypoint (SSR stays off).
 
 ## Verify adoption
 
 - `bin/dev` boots web + Vite; `GET /` renders an Inertia page (200 + component).
 - `npm run check` is green; `bin/rails test test/controllers/home_controller_test.rb`
-  and `test/initializers/inertia_ssr_timeout_test.rb` pass.
+  and `test/initializers/inertia_ssr_test.rb` pass.

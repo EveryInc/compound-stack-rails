@@ -30,6 +30,10 @@ InertiaRails.configure do |config|
   config.use_script_element_for_initial_page = true
   config.use_data_inertia_head_attribute = true
 
+  # On by default in development, where it records every request and serves the
+  # recordings to anyone who can reach the app. bin/tunnel makes that the public.
+  config.devtools.enabled = false
+
   # --- SSR: wired but disabled by default (KTD5) ---
   # Everything SSR needs is in place — the entrypoint branches CSR/SSR on
   # data-server-rendered, the render call is bounded by
@@ -39,6 +43,12 @@ InertiaRails.configure do |config|
   config.ssr_enabled = ActiveModel::Type::Boolean.new.cast(ENV.fetch("INERTIA_SSR_ENABLED", false))
   config.ssr_url = ENV.fetch("INERTIA_SSR_URL", "http://localhost:13714")
   config.ssr_bundle = Rails.root.join("public/vite-ssr/ssr.js").to_s
+
+  # Seconds for each of connecting, writing and reading, so a hung SSR process
+  # cannot hold a Puma thread. The gem's own default is 10. Always set it here:
+  # the gem also reads INERTIA_SSR_TIMEOUT, and a blank value there would fail
+  # every SSR call.
+  config.ssr_timeout = Float(ENV["INERTIA_SSR_TIMEOUT"].presence || 2)
 
   # On any SSR failure, log the failing component and fall back to CSR rather
   # than surfacing an error to the user (ssr_raise_on_error stays false).

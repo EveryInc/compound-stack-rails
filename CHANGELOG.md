@@ -5,6 +5,14 @@ Human-readable index of the agent-executable entries under
 instructions an agent applies to a downstream app — see the README there for the
 filter+apply algorithm.
 
+## 0.11.0
+
+- **0.11.0-001** · _fix_ · frontend — [inertia_rails 3.23 with a bounded SSR call](docs/changelog/0.11.0-001-inertia-rails-3-23.md).
+  The gem now sets its own 10-second SSR timeout, which silently disables the
+  2-second patch, so the bound moves to `config.ssr_timeout`. Non-JSON SSR
+  replies fall back to client-side rendering instead of a 500, and Inertia
+  DevTools is off.
+
 ## 0.8.1
 
 - **0.8.1-001** · _fix_ · deploy — [Drop the SQLite file precompile leaves in the image](docs/changelog/0.8.1-001-drop-precompile-sqlite.md).
