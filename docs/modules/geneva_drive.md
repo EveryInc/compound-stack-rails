@@ -228,11 +228,10 @@ upgrade:
   bin/rails runner 'steps = GenevaDrive::StepExecution; p GenevaDrive::Signal.exists?, steps.where.not(signal_id: nil).or(steps.where(state: "waiting")).exists?'
   ```
 
-  Otherwise restore the backup taken before the migration, losing later writes, or
-  fix forward. 0.6 ignores the new schema. To drop the signals table, run
-  `bin/rails db:migrate:down:primary VERSION=20261128162305` (the app's own version;
-  `db:migrate:down` with a single database) before changing the gem. The two
-  step-execution columns stay.
+  Otherwise fix forward. Revert the whole upgrade commit, migration file included,
+  and leave the database as it is: 0.6 ignores the new table and columns. Do not
+  restore a backup or drop the table to roll back: restored steps can run again,
+  and 0.6 cannot boot past the migration file once it is pending.
 
 ## License
 
