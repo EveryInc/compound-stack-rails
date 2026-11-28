@@ -45,7 +45,8 @@ with SSR wired but off by default.
 4. Add `inertia_page_preload_tag` to `ApplicationHelper` and call it in the layout
    right after the Inertia entry tag, with the `page` local's component. Set
    `INERTIA_ENTRY` and `INERTIA_PAGES` there when the app names or places them
-   differently. Needs `vite_ruby` 3.10.2 or newer.
+   differently. Needs `vite_ruby` 3.10.2 and `inertia_rails` 3.8.0 (3.19.0 for the
+   server-rendering test) or newer.
 
 ## Verify adoption
 
