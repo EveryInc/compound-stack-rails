@@ -9,7 +9,7 @@ filter+apply algorithm.
 
 - **0.11.0-001** · _fix_ · frontend — [inertia_rails 3.23 with a bounded SSR call](docs/changelog/0.11.0-001-inertia-rails-3-23.md).
   The gem now sets its own 10-second SSR timeout, which silently disables the
-  2-second patch, so the bound moves to `config.ssr_timeout`. Non-JSON SSR
+  2-second patch, so the bound moves to `config.ssr_timeout`. Unusable SSR
   replies fall back to client-side rendering instead of a 500, and Inertia
   DevTools is off.
 

@@ -63,13 +63,13 @@ class InertiaSSRFallbackTest < ActionDispatch::IntegrationTest
 
   test "an SSR server that never answers is bounded by the timeout" do
     with_ssr(env: { "INERTIA_SSR_TIMEOUT" => "0.5" }) do
-      started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
-      get root_path
-      elapsed = Process.clock_gettime(Process::CLOCK_MONOTONIC) - started
+      calls = []
+      # Times the SSR call alone: the first page render may build the assets.
+      ActiveSupport::Notifications.subscribed(->(event) { calls << event }, "ssr.inertia_rails") { get root_path }
 
       assert_client_side_render
-      assert_operator elapsed, :>=, 0.5
-      assert_operator elapsed, :<, 1.9
+      assert_equal 1, calls.size
+      assert_includes 500..1900, calls.first.duration
     end
   end
 
@@ -83,6 +83,29 @@ class InertiaSSRFallbackTest < ActionDispatch::IntegrationTest
 
   test "a 204 reply falls back to client-side rendering" do
     assert_falls_back "HTTP/1.1 204 No Content\r\nConnection: close\r\n\r\n"
+  end
+
+  [
+    [], [ "reply-text" ], {}, "reply-text", 5, true, nil, { head: [] }, { body: "reply-text" },
+    { head: "reply-text", body: "" }, { head: [ 1 ], body: "reply-text" }, { head: [], body: [ "reply-text" ] }
+  ].each do |reply|
+    test "a 200 reply of #{reply.to_json} falls back to client-side rendering" do
+      assert_falls_back http("200 OK", reply.to_json)
+    end
+  end
+
+  test "a 304 reply without a body falls back to client-side rendering" do
+    assert_falls_back "HTTP/1.1 304 Not Modified\r\nConnection: close\r\n\r\n"
+  end
+
+  [ [ "reply-text" ], [], "reply-text", 5, true, nil ].each do |reply|
+    test "a 500 reply of #{reply.to_json} falls back to client-side rendering" do
+      assert_falls_back http("500 Internal Server Error", reply.to_json)
+    end
+  end
+
+  test "an HTML error reply falls back to client-side rendering" do
+    assert_falls_back http("502 Bad Gateway", "<html>reply-text</html>", type: "text/html")
   end
 
   test "a rendered page is served" do
@@ -107,18 +130,31 @@ class InertiaSSRFallbackTest < ActionDispatch::IntegrationTest
   end
 
   test "an error raised by the page's own code is not swallowed" do
+    assert_surfaces { |raiser| InertiaRails.configuration.prop_transformer = ->(props:) { raiser.call } }
+  end
+
+  test "an error raised inside the SSR call is not swallowed" do
+    assert_surfaces { |raiser| InertiaRails.configuration.ssr_url = -> { raiser.call } }
+  end
+
+  test "an error raised by on_ssr_error is not swallowed" do
+    assert_surfaces { |raiser| InertiaRails.configuration.on_ssr_error = ->(*) { raiser.call } }
+  end
+
+  private
+
+  # Yields a callable that raises, for the block to put where it should surface from.
+  def assert_surfaces
     [ JSON::ParserError, TypeError ].each do |error_class|
       with_ssr(reply: http("200 OK", "")) do |errors|
-        InertiaRails.configuration.prop_transformer = ->(props:) { raise error_class, "from the page" }
+        yield -> { raise error_class, "from the app" }
 
         raised = assert_raises(error_class) { get root_path }
-        assert_equal "from the page", raised.message
+        assert_equal "from the app", raised.message
         assert_empty errors
       end
     end
   end
-
-  private
 
   def assert_falls_back(reply)
     with_ssr(reply: reply) do |errors, log|

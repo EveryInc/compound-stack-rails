@@ -17,7 +17,7 @@ with SSR wired but off by default.
   `data-server-rendered`, so **SSR turns on with no entrypoint change**. SSR is
   disabled by default; `config.ssr_timeout` (2 seconds, `INERTIA_SSR_TIMEOUT` to
   override, blank means the default) bounds the SSR HTTP call, and
-  `config/initializers/inertia_ssr_reply.rb` sends a non-JSON reply down the same
+  `config/initializers/inertia_ssr_reply.rb` sends an unusable reply down the same
   fallback to client-side rendering as any other SSR failure. See
   `INERTIA_SSR_ENABLED` / `npm run build:ssr`.
 - Inertia DevTools is off (`config.devtools.enabled = false`): the gem turns it on
