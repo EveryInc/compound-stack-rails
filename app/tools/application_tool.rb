@@ -7,7 +7,7 @@
 #
 # Subclasses implement `#call` and return a String or anything JSON-serializable;
 # raise ApplicationTool::Error for a failure the agent should read (it becomes
-# an `isError` result, never a 500). Any other exception is reported to
+# an `isError` result, never a 500). Any other StandardError is reported to
 # `Rails.error` and the agent sees only "Internal error". `user` is the
 # signed-in user the call acts as — tools never run without one.
 class ApplicationTool < MCP::Tool

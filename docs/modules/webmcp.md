@@ -14,7 +14,7 @@ agent driving a signed-in user's tab can call them.
   implements `#call`, acts as `user`, reads `arguments` (symbol keys), and
   returns a String or anything JSON-serializable; raising
   `ApplicationTool::Error` returns an `isError` result the agent can read. Any
-  other exception is reported once through `Rails.error` (handled, with
+  other `StandardError` is reported once through `Rails.error` (handled, with
   `context: { tool: "<tool_name>" }`) and the agent sees only "Internal error".
 - **`ToolRegistry`** is the one list (`ToolRegistry::TOOLS`). Both surfaces read it:
   - `ToolRegistry.mcp_server(user:)` → an `MCP::Server` for whatever MCP
