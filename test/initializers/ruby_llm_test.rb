@@ -33,8 +33,7 @@ class RubyLlmInitializerTest < ActiveSupport::TestCase
 
     log = capture_log { RubyLLM.chat.ask("Hi") }
 
-    assert_match(/\[ruby_llm\] chat model=gemini-2\.5-flash duration=[\d.]+ms /, log)
-    assert_match(/ tokens=\{"input_tokens":1,"output_tokens":1\}$/, log)
+    assert_match(/\[ruby_llm\] chat model=#{default_model} duration=[\d.]+ms tokens=\{"input_tokens":1,"output_tokens":1\}$/, log)
   end
 
   test "a chat that fails before any usage is reported logs unknown tokens" do
@@ -44,7 +43,7 @@ class RubyLlmInitializerTest < ActiveSupport::TestCase
       assert_raises(RubyLLM::ServerError) { RubyLLM.chat.ask("Hi") }
     end
 
-    assert_match(/\[ruby_llm\] chat model=gemini-2\.5-flash .* tokens=unknown$/, log)
+    assert_match(/\[ruby_llm\] chat model=#{default_model} .* tokens=unknown$/, log)
   end
 
   # `:response_tokens` belongs to this completion; `:tokens` can also include
@@ -74,6 +73,8 @@ class RubyLlmInitializerTest < ActiveSupport::TestCase
   end
 
   private
+
+  def default_model = Regexp.escape(RubyLLM.config.default_model)
 
   def capture_log
     io = StringIO.new
