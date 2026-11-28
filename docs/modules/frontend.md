@@ -43,8 +43,9 @@ with SSR wired but off by default.
 3. Add the SSR keys + `inertia_ssr_timeout.rb`, and the `data-server-rendered`
    branch in the entrypoint (SSR stays off).
 4. Add `inertia_page_preload_tag` to `ApplicationHelper` and call it in the layout
-   right after the Inertia entry tag, with the `page` local's component. Pass
-   `entry:` and `pages:` when the app names or places them differently.
+   right after the Inertia entry tag, with the `page` local's component. Set
+   `INERTIA_ENTRY` and `INERTIA_PAGES` there when the app names or places them
+   differently. Needs `vite_ruby` 3.10.2 or newer.
 
 ## Verify adoption
 

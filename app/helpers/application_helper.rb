@@ -1,15 +1,18 @@
 module ApplicationHelper
+  INERTIA_ENTRY = "inertia.tsx" # as in the layout's entry tag
+  INERTIA_PAGES = "pages" # relative to Vite's sourceCodeDir
+
   # Preloads the code of the Inertia page being rendered. The entry finds that
   # chunk only after it has loaded and run (a dynamic import), which costs a round
   # trip on a blank screen. Files the entry's own tags already load are left out.
   # No component, no chunk for it, or a running Vite dev server: no tags.
-  def inertia_page_preload_tag(component, entry: "inertia.tsx", pages: "pages")
+  def inertia_page_preload_tag(component)
     return if component.blank? || ViteRuby.instance.dev_server_running?
 
-    files = vite_entry_files("#{pages}/#{component}.tsx") || vite_entry_files("#{pages}/#{component}.jsx")
+    files = vite_entry_files("#{INERTIA_PAGES}/#{component}.tsx") || vite_entry_files("#{INERTIA_PAGES}/#{component}.jsx")
     return unless files
 
-    links = (files - Array(vite_entry_files(entry))).map do |file|
+    links = (files - Array(vite_entry_files(INERTIA_ENTRY))).map do |file|
       # Same credentials mode as the entry's tags, or the chunk is fetched twice.
       tag.link(rel: "modulepreload", href: path_to_asset(file), crossorigin: "",
                nonce: request&.content_security_policy_nonce)

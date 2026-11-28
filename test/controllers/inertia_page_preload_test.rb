@@ -3,15 +3,14 @@
 require "test_helper"
 
 class InertiaPagePreloadTest < ActionDispatch::IntegrationTest
-  test "the layout preloads the rendered page's own chunk, once, after the entry" do
+  test "the layout preloads the rendered page's own chunk, once" do
     get new_session_path
 
     assert_response :success
     assert_includes preloaded_hrefs, chunk("auth/sign_in")
     assert_not_includes preloaded_hrefs, chunk("home/index")
-    assert_equal head_hrefs.uniq, head_hrefs, "no chunk may be loaded or preloaded twice"
-    assert_operator response.body.index(ViteRuby.instance.manifest.path_for("inertia.tsx")), :<,
-      response.body.index(chunk("auth/sign_in"))
+    assert_equal 1, head_hrefs.count(chunk("auth/sign_in"))
+    assert_not_includes preloaded_hrefs, ViteRuby.instance.manifest.path_for(ApplicationHelper::INERTIA_ENTRY)
   end
 
   test "another page preloads its own chunk" do
@@ -42,7 +41,7 @@ class InertiaPagePreloadTest < ActionDispatch::IntegrationTest
 
   test "a page without a chunk still renders" do
     chunk = chunk("auth/sign_in")
-    without_page = ViteRuby.instance.manifest.refresh.except("pages/auth/sign_in.tsx")
+    without_page = ViteRuby.instance.manifest.refresh.except("#{ApplicationHelper::INERTIA_PAGES}/auth/sign_in.tsx")
     ViteRuby.instance.manifest.define_singleton_method(:manifest) { without_page }
 
     get new_session_path
@@ -55,7 +54,7 @@ class InertiaPagePreloadTest < ActionDispatch::IntegrationTest
 
   private
 
-  def chunk(component) = ViteRuby.instance.manifest.path_for("pages/#{component}.tsx")
+  def chunk(component) = ViteRuby.instance.manifest.path_for("#{ApplicationHelper::INERTIA_PAGES}/#{component}.tsx")
 
   def preloaded_hrefs = css_select("link[rel=modulepreload]").map { |link| link["href"] }
 

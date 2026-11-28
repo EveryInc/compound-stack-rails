@@ -5,8 +5,11 @@ require "test_helper"
 # Reads the real test-mode Vite manifest (bin/vite build --mode test), so a chunk
 # Vite names or keys differently fails here.
 class ApplicationHelperTest < ActionView::TestCase
+  # The app's own CSP must not decide these tests.
+  setup { request.content_security_policy_nonce_generator = nil }
+
   test "preloads the page's chunk and the imports the entry does not preload" do
-    page = manifest.resolve_entries("pages/auth/sign_in.tsx")
+    page = manifest.resolve_entries("#{INERTIA_PAGES}/auth/sign_in.tsx")
     expected = page[:scripts] + (page[:imports] - entry_files)
 
     assert_equal expected, preloaded_hrefs("auth/sign_in")
@@ -14,20 +17,20 @@ class ApplicationHelperTest < ActionView::TestCase
   end
 
   test "each page gets its own chunk" do
-    assert_includes preloaded_hrefs("home/index"), manifest.path_for("pages/home/index.tsx")
-    assert_not_includes preloaded_hrefs("home/index"), manifest.path_for("pages/auth/sign_in.tsx")
+    assert_includes preloaded_hrefs("home/index"), manifest.path_for("#{INERTIA_PAGES}/home/index.tsx")
+    assert_not_includes preloaded_hrefs("home/index"), manifest.path_for("#{INERTIA_PAGES}/auth/sign_in.tsx")
   end
 
   test "leaves out what the entry tags already load and keeps the page's other imports" do
     with_manifest_entries(
-      "pages/fake/page.tsx" => page_entry(imports: [ { "file" => "/vite-test/shared.js" }, { "file" => entry_files.first } ])
+      "#{INERTIA_PAGES}/fake/page.tsx" => page_entry(imports: [ { "file" => "/vite-test/shared.js" }, { "file" => entry_files.first } ])
     ) do
       assert_equal [ "/vite-test/page.js", "/vite-test/shared.js" ], preloaded_hrefs("fake/page")
     end
   end
 
   test "finds a .jsx page" do
-    with_manifest_entries("pages/fake/page.jsx" => page_entry) do
+    with_manifest_entries("#{INERTIA_PAGES}/fake/page.jsx" => page_entry) do
       assert_equal [ "/vite-test/page.js" ], preloaded_hrefs("fake/page")
     end
   end
@@ -71,7 +74,7 @@ class ApplicationHelperTest < ActionView::TestCase
 
   def manifest = ViteRuby.instance.manifest
 
-  def entry_files = manifest.resolve_entries("inertia.tsx", type: :typescript).values_at(:scripts, :imports).flatten
+  def entry_files = manifest.resolve_entries(INERTIA_ENTRY).values_at(:scripts, :imports).flatten
 
   def preload_links(component)
     Nokogiri::HTML5.fragment(inertia_page_preload_tag(component)).css("link")
