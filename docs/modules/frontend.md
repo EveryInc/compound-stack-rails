@@ -17,6 +17,11 @@ with SSR wired but off by default.
   `data-server-rendered`, so **SSR turns on with no entrypoint change**. SSR is
   disabled by default; `config/initializers/inertia_ssr_timeout.rb` bounds the SSR
   HTTP call. See `INERTIA_SSR_ENABLED` / `npm run build:ssr`.
+- The SSR server listens on `127.0.0.1:13714` only, the address `ssr_url`
+  defaults to. To run it in a separate container, change `host` in
+  `app/frontend/ssr/ssr.tsx` (and in `ssr.test.ts`) to an address the web
+  container can reach, such as `0.0.0.0` on a private network, and set
+  `INERTIA_SSR_URL` to that container's URL.
 - Split `tsconfig.app.json` / `tsconfig.node.json` and `npm run check`
   (tsc ×2 + Vitest). TypeScript pinned to `^5.7` (the stable end of the fleet's
   drift), not the generator's 7.x.

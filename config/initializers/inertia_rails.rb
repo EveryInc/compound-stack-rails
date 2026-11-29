@@ -37,7 +37,7 @@ InertiaRails.configure do |config|
   # inertia_ssr_head. Turning SSR on is env-only: build the bundle
   # (`npm run build:ssr`) and set INERTIA_SSR_ENABLED=true — no code change.
   config.ssr_enabled = ActiveModel::Type::Boolean.new.cast(ENV.fetch("INERTIA_SSR_ENABLED", false))
-  config.ssr_url = ENV.fetch("INERTIA_SSR_URL", "http://localhost:13714")
+  config.ssr_url = ENV.fetch("INERTIA_SSR_URL", "http://127.0.0.1:13714")
   config.ssr_bundle = Rails.root.join("public/vite-ssr/ssr.js").to_s
 
   # On any SSR failure, log the failing component and fall back to CSR rather
