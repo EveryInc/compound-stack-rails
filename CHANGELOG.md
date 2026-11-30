@@ -5,6 +5,12 @@ Human-readable index of the agent-executable entries under
 instructions an agent applies to a downstream app — see the README there for the
 filter+apply algorithm.
 
+## 0.13.1
+
+- **0.13.1-001** · _fix_ · frontend — [Bind the SSR server to loopback](docs/changelog/0.13.1-001-ssr-loopback.md).
+  The SSR server took the library's default host, every interface. It now
+  listens on `127.0.0.1:13714`, and `ssr_url` defaults to the same address.
+
 ## 0.13.0
 
 - **0.13.0-001** · _feat_ · frontend — [Preload the Inertia page's chunk](docs/changelog/0.13.0-001-preload-inertia-page-chunk.md).

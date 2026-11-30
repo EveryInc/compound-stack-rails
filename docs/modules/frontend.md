@@ -25,6 +25,11 @@ with SSR wired but off by default.
   bundle imports its packages from `node_modules` at run time. The production
   image runs neither `build:ssr` nor a server, and ships no Node or
   `node_modules`, so without that deployment work pages stay client-rendered.
+- The SSR server listens on `127.0.0.1:13714` only, the address `ssr_url`
+  defaults to. To run it in a separate container, change `host` in
+  `app/frontend/ssr/ssr.tsx` (and in `ssr.test.ts`) to an address the web
+  container can reach, such as `0.0.0.0` on a private network, and set
+  `INERTIA_SSR_URL` to that container's URL.
 - Page tests sit beside their pages. Both entrypoints leave
   `*.{test,spec}.tsx` out of the page glob so tests never reach a bundle;
   the `pages` shorthand of `@inertiajs/vite` cannot do that.

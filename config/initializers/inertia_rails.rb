@@ -43,7 +43,7 @@ InertiaRails.configure do |config|
   # starts the SSR server. Setting INERTIA_SSR_ENABLED=true alone keeps every
   # page client-rendered. See docs/modules/frontend.md.
   config.ssr_enabled = ActiveModel::Type::Boolean.new.cast(ENV.fetch("INERTIA_SSR_ENABLED", false))
-  config.ssr_url = ENV.fetch("INERTIA_SSR_URL", "http://localhost:13714")
+  config.ssr_url = ENV.fetch("INERTIA_SSR_URL", "http://127.0.0.1:13714")
   config.ssr_bundle = Rails.root.join("public/vite-ssr/ssr.js").to_s
 
   # Seconds for each of connecting, writing and reading, so a hung SSR process
