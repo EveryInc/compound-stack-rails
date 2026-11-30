@@ -16,7 +16,16 @@ with SSR wired but off by default.
 - A single entrypoint that branches `hydrateRoot`/`createRoot` on
   `data-server-rendered`, so **SSR turns on with no entrypoint change**. SSR is
   disabled by default; `config/initializers/inertia_ssr_timeout.rb` bounds the SSR
-  HTTP call. See `INERTIA_SSR_ENABLED` / `npm run build:ssr`.
+  HTTP call.
+- Enabling SSR is **not env-only**. `npm run build:ssr` writes
+  `public/vite-ssr/ssr.js` and `INERTIA_SSR_ENABLED=true` makes Rails call it, but
+  the app must also run that bundle with Node (it listens on port 13714). The
+  bundle imports its packages from `node_modules` at run time. The production
+  image runs neither `build:ssr` nor a server, and ships no Node or
+  `node_modules`, so without that deployment work pages stay client-rendered.
+- Page tests sit beside their pages. Both entrypoints leave
+  `*.{test,spec}.tsx` out of the page glob so tests never reach a bundle;
+  the `pages` shorthand of `@inertiajs/vite` cannot do that.
 - Split `tsconfig.app.json` / `tsconfig.node.json` and `npm run check`
   (tsc ×2 + Vitest). TypeScript pinned to `^5.7` (the stable end of the fleet's
   drift), not the generator's 7.x.
@@ -42,3 +51,5 @@ with SSR wired but off by default.
 - `bin/dev` boots web + Vite; `GET /` renders an Inertia page (200 + component).
 - `npm run check` is green; `bin/rails test test/controllers/home_controller_test.rb`
   and `test/initializers/inertia_ssr_timeout_test.rb` pass.
+- `app/frontend/test/page_bundle.test.ts` and `test/frontend/ssr_build_test.rb`
+  pass: no test code in either bundle, and `npm run build:ssr` works.

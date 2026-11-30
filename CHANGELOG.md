@@ -5,6 +5,16 @@ Human-readable index of the agent-executable entries under
 instructions an agent applies to a downstream app — see the README there for the
 filter+apply algorithm.
 
+## 0.10.1
+
+- **0.10.1-001** · _fix_ · frontend — [Keep page tests out of the bundles and repair the SSR build](docs/changelog/0.10.1-001-page-bundle-and-ssr-build.md).
+  Page tests and the testing library shipped in the client build and crashed the
+  SSR bundle at boot, and `npm run build:ssr` failed on a doubled entry path.
+  Both page globs now leave tests out, the script uses the Vite plugin's SSR
+  settings, and the comment and docs no longer call enabling SSR env-only.
+- **0.10.1-002** · _fix_ · frontend — [Set the document language](docs/changelog/0.10.1-002-document-language.md).
+  The application layout's `<html>` now carries `lang` from `I18n.locale`.
+
 ## 0.10.0
 
 Dependency refresh that clears the open gem and npm advisories.
