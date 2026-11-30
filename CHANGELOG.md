@@ -5,11 +5,85 @@ Human-readable index of the agent-executable entries under
 instructions an agent applies to a downstream app — see the README there for the
 filter+apply algorithm.
 
-## 0.14.1
+## 0.13.1
 
-- **0.14.1-001** · _fix_ · frontend — [Bind the SSR server to loopback](docs/changelog/0.14.1-001-ssr-loopback.md).
+- **0.13.1-001** · _fix_ · frontend — [Bind the SSR server to loopback](docs/changelog/0.13.1-001-ssr-loopback.md).
   The SSR server took the library's default host, every interface. It now
   listens on `127.0.0.1:13714`, and `ssr_url` defaults to the same address.
+
+## 0.13.0
+
+- **0.13.0-001** · _feat_ · frontend — [Preload the Inertia page's chunk](docs/changelog/0.13.0-001-preload-inertia-page-chunk.md).
+  The layout emits a `modulepreload` for the chunk of the page being rendered, so
+  the browser no longer waits for the entry to run before it asks for the page.
+
+## 0.12.0
+
+- **0.12.0-001** · _fix_ · auth — [Sign-out history, return address, and session rows](docs/changelog/0.12.0-001-sign-out-history-return-url-session-rows.md).
+  Sign-out clears Inertia's encrypted page history, only a GET request is kept
+  as the address to return to after sign-in, and signing in again replaces the
+  browser's previous session row.
+
+## 0.11.3
+
+- **0.11.3-001** · _fix_ · webmcp — [Reload the page after a tool writes](docs/changelog/0.11.3-001-webmcp-reload-after-write.md).
+  After a browser agent's tool call changed data, the open page kept showing
+  the old props. A successful call to a tool not marked read-only now reloads
+  them in the background, without cancelling the user's own visits or submits.
+
+## 0.11.2
+
+- **0.11.2-001** · _feat_ · geneva_drive — [Geneva Drive 0.9.0](docs/changelog/0.11.2-001-geneva-drive-0-9.md).
+  Adds signals, `removed_step` and `resume_at!`, via one generated migration.
+  Workflows stored by 0.6.0 continue; a permanent test carries 0.6 rows through
+  the migration and on to completion.
+
+## 0.11.1
+
+- **0.11.1-001** · _fix_ · ruby_llm — [ruby_llm 2.2 and real token counts](docs/changelog/0.11.1-001-ruby-llm-2-2.md).
+  `~> 2.2.3`. The `chat.ruby_llm` subscriber logged a `RubyLLM::Tokens`
+  object; it now logs the counts of the completion, or `unknown`. Only for
+  an app with no RubyLLM tables; an app that stores chats skips it and a person
+  takes that upgrade.
+
+## 0.11.0
+
+- **0.11.0-001** · _fix_ · frontend — [inertia_rails 3.23 with a bounded SSR call](docs/changelog/0.11.0-001-inertia-rails-3-23.md).
+  The gem now sets its own 10-second SSR timeout, which silently disables the
+  2-second patch, so the bound moves to `config.ssr_timeout`. Unusable SSR
+  replies fall back to client-side rendering instead of a 500, and Inertia
+  DevTools is off.
+
+## 0.10.2
+
+- **0.10.2-001** · _fix_ · webmcp — [Report unexpected tool exceptions](docs/changelog/0.10.2-001-report-tool-exceptions.md).
+  An exception inside a tool, other than `ApplicationTool::Error`, vanished
+  behind "Internal error". It is now reported once through `Rails.error` with
+  the tool name, and without the tool's arguments, as context.
+
+## 0.10.1
+
+- **0.10.1-001** · _fix_ · frontend — [Keep page tests out of the bundles and repair the SSR build](docs/changelog/0.10.1-001-page-bundle-and-ssr-build.md).
+  Page tests and the testing library shipped in the client build and crashed the
+  SSR bundle at boot, and `npm run build:ssr` failed on a doubled entry path.
+  Both page globs now leave tests out, the script uses the Vite plugin's SSR
+  settings, and the comment and docs no longer call enabling SSR env-only.
+- **0.10.1-002** · _fix_ · frontend — [Set the document language](docs/changelog/0.10.1-002-document-language.md).
+  The application layout's `<html>` now carries `lang` from `I18n.locale`.
+
+## 0.10.0
+
+Dependency refresh that clears the open gem and npm advisories.
+
+- **0.10.0-001** · _fix_ · frontend, auth, jobs, testing, deploy, webmcp — [Gem refresh](docs/changelog/0.10.0-001-gem-refresh.md).
+  Rails 8.1.4.1, puma 8.1.2, rack 3.2.9, sqlite3 2.10.2, mcp 1.11.0 and the rest
+  of the bundle inside their current majors; `bin/bundler-audit` is clean again.
+- **0.10.0-002** · _fix_ · frontend, testing — [npm refresh](docs/changelog/0.10.0-002-npm-refresh.md).
+  React 19.3.1, Inertia 3.11, Vite 8.3.8, Vitest 5.1 and undici 8.13; `npm audit`
+  is clean again.
+- **0.10.0-003** · _fix_ · deploy, ci — [Ruby 4.0.10](docs/changelog/0.10.0-003-ruby-4-0-10.md).
+  Fixes CVE-2026-132825. Moves ruby/setup-ruby to v1.343.0 in the same step,
+  because v1.326.0 cannot install it, and actions/setup-node to v7.1.0.
 
 ## 0.8.1
 

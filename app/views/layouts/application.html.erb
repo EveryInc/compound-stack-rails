@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="<%= I18n.locale %>">
   <head>
     <%# App identity comes from config/initializers/pwa.rb (pwa module) %>
     <% pwa = Rails.application.config.x.pwa %>
@@ -30,6 +30,7 @@
     <%= vite_react_refresh_tag %>
     <%= vite_client_tag %>
     <%= vite_typescript_tag "inertia.tsx" %>
+    <%= inertia_page_preload_tag(local_assigns.dig(:page, :component)) if inertia_rendering? %>
     <%= inertia_ssr_head %>
     <%= vite_typescript_tag 'application' %>
     <!--

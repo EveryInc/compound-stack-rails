@@ -1,5 +1,7 @@
 class SessionsController < InertiaController
-  allow_unauthenticated_access only: %i[ new create ]
+  # destroy too: signing out must clear the page history even when the session
+  # row is already gone. CSRF protection still applies.
+  allow_unauthenticated_access only: %i[ new create destroy ]
 
   # Rate-limit sign-in attempts against an explicitly-owned in-memory store.
   # NOT Rails.cache: under class-body evaluation timing the app cache can still
@@ -28,6 +30,6 @@ class SessionsController < InertiaController
 
   def destroy
     terminate_session
-    redirect_to new_session_path, status: :see_other
+    redirect_to new_session_path, status: :see_other, inertia: { clear_history: true }
   end
 end

@@ -100,17 +100,27 @@ export async function callTool(
  * them all and cancels in-flight calls. Registration failures are logged, not
  * thrown: AbortError is the expected result of React StrictMode's immediate
  * cleanup, and a duplicate name must not take the page down.
+ *
+ * `onWrite` fires after each successful result from a tool not marked
+ * read-only. It is not awaited: the agent gets its result either way.
  */
-export function registerTools(context: ModelContext, manifest: WebmcpManifest, signal: AbortSignal): void {
+export function registerTools(
+  context: ModelContext,
+  manifest: WebmcpManifest,
+  signal: AbortSignal,
+  onWrite?: () => void,
+): void {
   for (const tool of manifest.tools) {
     const definition: ModelContextTool = {
       name: tool.name,
       description: tool.description,
       inputSchema: tool.inputSchema,
       annotations: { readOnlyHint: tool.annotations?.readOnlyHint ?? false },
-      execute: (input, options) => {
+      execute: async (input, options) => {
         const callSignal = options?.signal ? AbortSignal.any([signal, options.signal]) : signal
-        return callTool(manifest.endpoint, tool.name, input ?? {}, callSignal)
+        const result = await callTool(manifest.endpoint, tool.name, input ?? {}, callSignal)
+        if (onWrite && !result.isError && !tool.annotations?.readOnlyHint) notify(onWrite)
+        return result
       },
     }
 
@@ -121,6 +131,14 @@ export function registerTools(context: ModelContext, manifest: WebmcpManifest, s
     } catch (error) {
       reportRegistrationError(tool.name, error)
     }
+  }
+}
+
+function notify(onWrite: () => void): void {
+  try {
+    onWrite()
+  } catch (error) {
+    console.warn(`[webmcp] onWrite failed: ${error instanceof Error ? error.message : String(error)}`)
   }
 }
 
