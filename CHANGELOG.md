@@ -5,6 +5,14 @@ Human-readable index of the agent-executable entries under
 instructions an agent applies to a downstream app — see the README there for the
 filter+apply algorithm.
 
+## 0.11.1
+
+- **0.11.1-001** · _fix_ · ruby_llm — [ruby_llm 2.2 and real token counts](docs/changelog/0.11.1-001-ruby-llm-2-2.md).
+  `~> 2.2.3`. The `chat.ruby_llm` subscriber logged a `RubyLLM::Tokens`
+  object; it now logs the counts of the completion, or `unknown`. Only for
+  an app with no RubyLLM tables; an app that stores chats skips it and a person
+  takes that upgrade.
+
 ## 0.11.0
 
 - **0.11.0-001** · _fix_ · frontend — [inertia_rails 3.23 with a bounded SSR call](docs/changelog/0.11.0-001-inertia-rails-3-23.md).
