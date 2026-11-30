@@ -47,6 +47,19 @@ agent driving a signed-in user's tab can call them.
   `{ content: [{ type: "text", text }], isError? }`. That covers HTTP errors, network failure,
   and cancellation (the agent's per-call signal and page teardown both abort
   the fetch).
+- **A write reloads the page's props.** After a successful result (no `isError`)
+  from a tool without `readOnlyHint: true`, `registerTools` calls `onWrite`, and
+  `WebmcpProvider` answers with a background `router.reload()`
+  (`lib/webmcp_reload.ts`). The agent's result does not wait for it. Writes
+  within 100 ms share one reload; a write during a reload gets another one
+  after. Read-only tools, error results, network failures and cancelled calls
+  do not reload. The reload never cancels the user's visits or submits: it
+  starts only when no Inertia visit is in flight, and is cancelled and tried
+  again (up to five times per write) when any visit but a prefetch overtakes
+  it. Signing out drops it. Local component state (`useForm` values
+  included), scroll and the validation errors on the page stay. A reload that
+  fails shows nothing. One answered with a 409 location (after a deploy, the
+  asset version differs) does nothing: the user's next visit loads the new page.
 - **Origin trial**: `WEBMCP_ORIGIN_TRIAL_TOKEN` (one public, origin-bound token
   per production host, whitespace- or comma-separated) becomes
   `<meta http-equiv="origin-trial">` tags; none when unset.
@@ -70,13 +83,14 @@ signed-in user, so they use the session and a CSRF token.
   `app/views/layouts/application.html.erb`, and `WEBMCP_ORIGIN_TRIAL_TOKEN` in
   `config/deploy.yml`
 - `app/frontend/lib/webmcp.ts`, `app/frontend/lib/webmcp_provider.tsx`,
-  `app/frontend/types/webmcp.d.ts`, the `WebmcpProvider` wrapper in
+  `app/frontend/lib/webmcp_reload.ts`, `app/frontend/types/webmcp.d.ts`, the `WebmcpProvider` wrapper in
   `app/frontend/entrypoints/inertia.tsx`
 - `lib/generators/tool/` (`bin/rails g tool Name`) and `generators` in
   `config.autoload_lib(ignore:)` in `config/application.rb`
 - Tests: `test/tools/`, `test/controllers/webmcp_tools_controller_test.rb`,
   `test/integration/webmcp_test.rb`, `test/generators/tool_generator_test.rb`,
   `app/frontend/lib/webmcp.test.ts`, `app/frontend/lib/webmcp_provider.test.tsx`,
+  `app/frontend/lib/webmcp_reload.test.ts`,
   `app/frontend/test/model_context_stub.ts`
 
 Depends on **auth** (`Current.session`, `Authentication`) and **frontend**
@@ -94,7 +108,8 @@ and adds `SearchNotesTool` to `ToolRegistry::TOOLS`. Then:
 1. Write the `description` for the agent: what the tool does, for whom, and what it returns.
 2. Declare `input_schema` properties. Keep `additionalProperties: false` so a
    typo fails validation instead of being ignored.
-3. Set `annotations`: `read_only_hint: true` only for tools that never write;
+3. Set `annotations`: `read_only_hint: true` only for tools that never write
+   (any other tool reloads the open page after it succeeds);
    review `destructive_hint` for tools that do.
 4. Implement `#call` and scope every query to `user`. Tools run with the user's authority.
 5. Make the generated test pass.
@@ -128,7 +143,7 @@ end
 3. Add the route: `post "webmcp/tools/:name" => "webmcp_tools#create", as: :webmcp_tool, constraints: { name: /[A-Za-z0-9_.\-]{1,128}/ }, defaults: { format: :json }`.
 4. Share the manifest on the Inertia base controller:
    `inertia_share webmcp: -> { ToolRegistry.manifest if authenticated? }`.
-5. Copy `app/frontend/lib/webmcp.ts`, `webmcp_provider.tsx`, and
+5. Copy `app/frontend/lib/webmcp.ts`, `webmcp_provider.tsx`, `webmcp_reload.ts`, and
    `app/frontend/types/webmcp.d.ts`, then wrap the app in `inertia.tsx`:
    `<WebmcpProvider initialManifest={initialPage.props.webmcp ?? null}><App {...props} /></WebmcpProvider>`.
    The layout must emit `csrf_meta_tags` (Inertia's `XSRF-TOKEN` cookie is used
@@ -166,6 +181,13 @@ end
   arguments into what a tool raises. `ApplicationTool::Error` is never reported.
   Rails adds its own execution context, such as the current controller, to every
   report; filter request parameters in the subscriber as for any other error.
+- **The reload after a write is a full one.** It fetches every prop again, so
+  deferred props load again, an optional prop the page had fetched is absent
+  until it is requested again, a merged or infinite-scroll list starts over at
+  its first page, and a flash message on screen goes away. It is not a partial
+  reload with `except`, because that would append merged lists a second time
+  and evaluate every optional prop. While it carries validation errors over,
+  Inertia's global `error` event fires again.
 - **Keep names stable.** Agents and MCP clients cache tool names. Rename a tool
   by adding the new one and removing the old one in a later release.
 - **The spec is still moving.** The draft moved the model context from `navigator` to

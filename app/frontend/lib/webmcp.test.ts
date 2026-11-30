@@ -176,3 +176,72 @@ describe('registerTools', () => {
     expect(String(warn.mock.calls[0]?.[0])).toContain('whoami')
   })
 })
+
+describe('onWrite', () => {
+  const writing: WebmcpManifest = {
+    endpoint: '/webmcp/tools',
+    tools: [
+      ...manifest.tools,
+      { name: 'add_note', description: 'Adds a note.', inputSchema: { type: 'object' }, annotations: { readOnlyHint: false } },
+      { name: 'unannotated', description: 'Says nothing.', inputSchema: { type: 'object' } },
+    ],
+  }
+
+  function register(onWrite: () => void) {
+    const stub = installModelContext('current')
+    registerTools(stub, writing, new AbortController().signal, onWrite)
+    return stub
+  }
+
+  it.each(['add_note', 'unannotated'])('fires once after %s succeeds', async (name) => {
+    const onWrite = vi.fn()
+    stubFetch(200, { result: okResult })
+    await register(onWrite).invoke(name)
+    expect(onWrite).toHaveBeenCalledTimes(1)
+  })
+
+  it('treats a result without isError as a success', async () => {
+    const onWrite = vi.fn()
+    stubFetch(200, { result: { content: okResult.content } })
+    await register(onWrite).invoke('add_note')
+    expect(onWrite).toHaveBeenCalledTimes(1)
+  })
+
+  it('stays quiet after a read-only tool', async () => {
+    const onWrite = vi.fn()
+    stubFetch(200, { result: okResult })
+    await register(onWrite).invoke('whoami')
+    expect(onWrite).not.toHaveBeenCalled()
+  })
+
+  it('stays quiet after an isError result', async () => {
+    const onWrite = vi.fn()
+    stubFetch(200, { result: { ...okResult, isError: true } })
+    await register(onWrite).invoke('add_note')
+    expect(onWrite).not.toHaveBeenCalled()
+  })
+
+  it('stays quiet after an HTTP error', async () => {
+    const onWrite = vi.fn()
+    stubFetch(429, { error: 'Slow down' })
+    await register(onWrite).invoke('add_note')
+    expect(onWrite).not.toHaveBeenCalled()
+  })
+
+  it('stays quiet after a network failure', async () => {
+    const onWrite = vi.fn()
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')))
+    await register(onWrite).invoke('add_note')
+    expect(onWrite).not.toHaveBeenCalled()
+  })
+
+  it('returns the result even when onWrite throws', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    stubFetch(200, { result: okResult })
+    const stub = register(() => {
+      throw new Error('boom')
+    })
+    await expect(stub.invoke('add_note')).resolves.toEqual(okResult)
+    expect(warn).toHaveBeenCalledTimes(1)
+  })
+})

@@ -5,6 +5,13 @@ Human-readable index of the agent-executable entries under
 instructions an agent applies to a downstream app — see the README there for the
 filter+apply algorithm.
 
+## 0.11.3
+
+- **0.11.3-001** · _fix_ · webmcp — [Reload the page after a tool writes](docs/changelog/0.11.3-001-webmcp-reload-after-write.md).
+  After a browser agent's tool call changed data, the open page kept showing
+  the old props. A successful call to a tool not marked read-only now reloads
+  them in the background, without cancelling the user's own visits or submits.
+
 ## 0.11.2
 
 - **0.11.2-001** · _feat_ · geneva_drive — [Geneva Drive 0.9.0](docs/changelog/0.11.2-001-geneva-drive-0-9.md).
