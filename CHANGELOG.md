@@ -5,6 +5,13 @@ Human-readable index of the agent-executable entries under
 instructions an agent applies to a downstream app — see the README there for the
 filter+apply algorithm.
 
+## 0.11.2
+
+- **0.11.2-001** · _feat_ · geneva_drive — [Geneva Drive 0.9.0](docs/changelog/0.11.2-001-geneva-drive-0-9.md).
+  Adds signals, `removed_step` and `resume_at!`, via one generated migration.
+  Workflows stored by 0.6.0 continue; a permanent test carries 0.6 rows through
+  the migration and on to completion.
+
 ## 0.11.1
 
 - **0.11.1-001** · _fix_ · ruby_llm — [ruby_llm 2.2 and real token counts](docs/changelog/0.11.1-001-ruby-llm-2-2.md).

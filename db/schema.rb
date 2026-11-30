@@ -10,7 +10,24 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_09_25_013702) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_28_162305) do
+  create_table "geneva_drive_signals", force: :cascade do |t|
+    t.integer "workflow_id", null: false
+    t.string "name", null: false
+    t.string "idempotency_key"
+    t.string "state", default: "pending", null: false
+    t.json "payload"
+    t.datetime "claimed_at"
+    t.datetime "consumed_at"
+    t.bigint "claimed", default: 0, null: false
+    t.bigint "consumed", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["workflow_id", "name", "idempotency_key"], name: "index_geneva_drive_signals_dedup", unique: true
+    t.index ["workflow_id", "state"], name: "index_geneva_drive_signals_on_workflow_id_and_state"
+    t.index ["workflow_id"], name: "index_geneva_drive_signals_on_workflow_id"
+  end
+
   create_table "geneva_drive_step_executions", force: :cascade do |t|
     t.datetime "canceled_at"
     t.datetime "completed_at"
@@ -32,9 +49,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_25_013702) do
     t.integer "workflow_id", null: false
     t.json "cursor"
     t.bigint "continues_from_id"
+    t.bigint "signal_id"
+    t.datetime "waiting_since"
     t.index ["continues_from_id"], name: "index_geneva_drive_step_executions_on_continues_from_id"
     t.index ["finished_at"], name: "index_geneva_drive_step_executions_on_finished_at"
     t.index ["scheduled_for"], name: "index_geneva_drive_step_executions_on_scheduled_for"
+    t.index ["signal_id"], name: "index_geneva_drive_step_executions_on_signal_id"
     t.index ["started_at"], name: "index_geneva_drive_step_executions_in_progress_started_at", where: "state = 'in_progress'"
     t.index ["state", "scheduled_for"], name: "index_geneva_drive_step_executions_scheduled"
     t.index ["state"], name: "index_geneva_drive_step_executions_on_state"
@@ -80,6 +100,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_25_013702) do
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
   end
 
+  add_foreign_key "geneva_drive_signals", "geneva_drive_workflows", column: "workflow_id", on_delete: :cascade
   add_foreign_key "geneva_drive_step_executions", "geneva_drive_workflows", column: "workflow_id", on_delete: :cascade
   add_foreign_key "sessions", "users"
 end
