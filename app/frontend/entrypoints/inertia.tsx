@@ -1,5 +1,5 @@
 import { createInertiaApp } from '@inertiajs/react'
-import { StrictMode } from 'react'
+import { StrictMode, type ComponentType } from 'react'
 import { createRoot, hydrateRoot } from 'react-dom/client'
 import RiffrecProvider, { type RiffrecConfig } from '../lib/riffrec_provider'
 import type { WebmcpManifest } from '../lib/webmcp'
@@ -7,8 +7,18 @@ import WebmcpProvider from '../lib/webmcp_provider'
 
 void createInertiaApp({
   // Resolve page components from app/frontend/pages using the snake_case
-  // "controller/action" identifier Rails passes to `render inertia:`.
-  pages: '../pages',
+  // "controller/action" identifier Rails passes to `render inertia:`. Written
+  // out because the Vite plugin's `pages` shorthand has no exclude, and page
+  // tests live beside their pages and must not ship.
+  resolve: async (name) => {
+    const pages = import.meta.glob<{ default: ComponentType }>([
+      '../pages/**/*.{tsx,jsx}',
+      '!../pages/**/*.{test,spec}.{tsx,jsx}',
+    ])
+    const load = pages[`../pages/${name}.tsx`] ?? pages[`../pages/${name}.jsx`]
+    if (!load) throw new Error(`Page not found: ${name}`)
+    return (await load()).default
+  },
 
   defaults: {
     form: {
