@@ -30,6 +30,7 @@
     <%= vite_react_refresh_tag %>
     <%= vite_client_tag %>
     <%= vite_typescript_tag "inertia.tsx" %>
+    <%= inertia_page_preload_tag(local_assigns.dig(:page, :component)) if inertia_rendering? %>
     <%= inertia_ssr_head %>
     <%= vite_typescript_tag 'application' %>
     <!--

@@ -35,6 +35,11 @@ with SSR wired but off by default.
   props). That request is dropped, so its props stop updating until the next
   foreground visit. An app that polls should handle the router's `location`
   event when `event.detail.versionChange` is true.
+- The layout preloads the code of the page it renders:
+  `inertia_page_preload_tag` (in `ApplicationHelper`) looks the page up in Vite's
+  manifest and emits a `modulepreload` for its chunk and for the imports the
+  entry's tags do not already load. It emits nothing under the Vite dev server or
+  for a page without a chunk.
 - Split `tsconfig.app.json` / `tsconfig.node.json` and `npm run check`
   (tsc ×2 + Vitest). TypeScript pinned to `^5.7` (the stable end of the fleet's
   drift), not the generator's 7.x.
@@ -43,6 +48,7 @@ with SSR wired but off by default.
 
 - `app/frontend/**` (entrypoints, pages, lib, styles, ssr, types, test setup)
 - `app/controllers/inertia_controller.rb`, `app/controllers/application_controller.rb`
+- `app/helpers/application_helper.rb` (`inertia_page_preload_tag`)
 - `config/initializers/inertia_rails.rb`, `config/initializers/inertia_ssr_reply.rb`
 - `vite.config.ts`, `config/vite.json`, `tsconfig*.json`, `package.json`
 - `app/views/layouts/application.html.erb`, `Procfile.dev`, `bin/dev`, `bin/vite`
@@ -54,6 +60,11 @@ with SSR wired but off by default.
 2. Pin TypeScript to `^5.7`; add the split tsconfig + `npm run check`.
 3. Add the SSR keys (with `ssr_timeout`) + `inertia_ssr_reply.rb`, and the
    `data-server-rendered` branch in the entrypoint (SSR stays off).
+4. Add `inertia_page_preload_tag` to `ApplicationHelper` and call it in the layout
+   right after the Inertia entry tag, with the `page` local's component. Set
+   `INERTIA_ENTRY` and `INERTIA_PAGES` there when the app names or places them
+   differently. Needs `vite_ruby` 3.10.2 and `inertia_rails` 3.8.0 (3.19.0 for the
+   server-rendering test) or newer.
 
 ## Verify adoption
 
@@ -62,3 +73,6 @@ with SSR wired but off by default.
   and `test/initializers/inertia_ssr_test.rb` pass.
 - `app/frontend/test/page_bundle.test.ts` and `test/frontend/ssr_build_test.rb`
   pass: no test code in either bundle, and `npm run build:ssr` works.
+- `test/helpers/application_helper_test.rb` and
+  `test/controllers/inertia_page_preload_test.rb` pass after
+  `bin/vite build --mode test`.

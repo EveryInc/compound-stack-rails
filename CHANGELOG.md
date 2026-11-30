@@ -5,6 +5,12 @@ Human-readable index of the agent-executable entries under
 instructions an agent applies to a downstream app — see the README there for the
 filter+apply algorithm.
 
+## 0.13.0
+
+- **0.13.0-001** · _feat_ · frontend — [Preload the Inertia page's chunk](docs/changelog/0.13.0-001-preload-inertia-page-chunk.md).
+  The layout emits a `modulepreload` for the chunk of the page being rendered, so
+  the browser no longer waits for the entry to run before it asks for the page.
+
 ## 0.12.0
 
 - **0.12.0-001** · _fix_ · auth — [Sign-out history, return address, and session rows](docs/changelog/0.12.0-001-sign-out-history-return-url-session-rows.md).
