@@ -20,11 +20,14 @@ RubyLLM.configure do |config|
 end
 
 # Structured logging for every LLM chat completion, emitted through the app's
-# normal Rails log pipeline. Defensive about payload shape so it never raises.
+# normal Rails log pipeline. `:response_tokens` is the RubyLLM::Tokens of this
+# completion; its `to_h` leaves out counts the provider did not report. A nil or
+# missing value becomes an empty hash, so this never raises.
 ActiveSupport::Notifications.subscribe("chat.ruby_llm") do |*args|
   event = ActiveSupport::Notifications::Event.new(*args)
   payload = event.payload
-  tokens = payload[:total_tokens] || payload[:tokens]
+  counts = payload[:response_tokens].to_h
+  tokens = counts.empty? ? "unknown" : counts.to_json
   Rails.logger.info(
     "[ruby_llm] chat model=#{payload[:model]} duration=#{event.duration.round(1)}ms tokens=#{tokens}"
   )

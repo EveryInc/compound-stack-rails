@@ -12,6 +12,53 @@ filter+apply algorithm.
   Workflows stored by 0.6.0 continue; a permanent test carries 0.6 rows through
   the migration and on to completion.
 
+## 0.11.1
+
+- **0.11.1-001** · _fix_ · ruby_llm — [ruby_llm 2.2 and real token counts](docs/changelog/0.11.1-001-ruby-llm-2-2.md).
+  `~> 2.2.3`. The `chat.ruby_llm` subscriber logged a `RubyLLM::Tokens`
+  object; it now logs the counts of the completion, or `unknown`. Only for
+  an app with no RubyLLM tables; an app that stores chats skips it and a person
+  takes that upgrade.
+
+## 0.11.0
+
+- **0.11.0-001** · _fix_ · frontend — [inertia_rails 3.23 with a bounded SSR call](docs/changelog/0.11.0-001-inertia-rails-3-23.md).
+  The gem now sets its own 10-second SSR timeout, which silently disables the
+  2-second patch, so the bound moves to `config.ssr_timeout`. Unusable SSR
+  replies fall back to client-side rendering instead of a 500, and Inertia
+  DevTools is off.
+
+## 0.10.2
+
+- **0.10.2-001** · _fix_ · webmcp — [Report unexpected tool exceptions](docs/changelog/0.10.2-001-report-tool-exceptions.md).
+  An exception inside a tool, other than `ApplicationTool::Error`, vanished
+  behind "Internal error". It is now reported once through `Rails.error` with
+  the tool name, and without the tool's arguments, as context.
+
+## 0.10.1
+
+- **0.10.1-001** · _fix_ · frontend — [Keep page tests out of the bundles and repair the SSR build](docs/changelog/0.10.1-001-page-bundle-and-ssr-build.md).
+  Page tests and the testing library shipped in the client build and crashed the
+  SSR bundle at boot, and `npm run build:ssr` failed on a doubled entry path.
+  Both page globs now leave tests out, the script uses the Vite plugin's SSR
+  settings, and the comment and docs no longer call enabling SSR env-only.
+- **0.10.1-002** · _fix_ · frontend — [Set the document language](docs/changelog/0.10.1-002-document-language.md).
+  The application layout's `<html>` now carries `lang` from `I18n.locale`.
+
+## 0.10.0
+
+Dependency refresh that clears the open gem and npm advisories.
+
+- **0.10.0-001** · _fix_ · frontend, auth, jobs, testing, deploy, webmcp — [Gem refresh](docs/changelog/0.10.0-001-gem-refresh.md).
+  Rails 8.1.4.1, puma 8.1.2, rack 3.2.9, sqlite3 2.10.2, mcp 1.11.0 and the rest
+  of the bundle inside their current majors; `bin/bundler-audit` is clean again.
+- **0.10.0-002** · _fix_ · frontend, testing — [npm refresh](docs/changelog/0.10.0-002-npm-refresh.md).
+  React 19.3.1, Inertia 3.11, Vite 8.3.8, Vitest 5.1 and undici 8.13; `npm audit`
+  is clean again.
+- **0.10.0-003** · _fix_ · deploy, ci — [Ruby 4.0.10](docs/changelog/0.10.0-003-ruby-4-0-10.md).
+  Fixes CVE-2026-132825. Moves ruby/setup-ruby to v1.343.0 in the same step,
+  because v1.326.0 cannot install it, and actions/setup-node to v7.1.0.
+
 ## 0.8.1
 
 - **0.8.1-001** · _fix_ · deploy — [Drop the SQLite file precompile leaves in the image](docs/changelog/0.8.1-001-drop-precompile-sqlite.md).
