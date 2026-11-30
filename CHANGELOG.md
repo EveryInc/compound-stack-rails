@@ -5,6 +5,20 @@ Human-readable index of the agent-executable entries under
 instructions an agent applies to a downstream app — see the README there for the
 filter+apply algorithm.
 
+## 0.10.0
+
+Dependency refresh that clears the open gem and npm advisories.
+
+- **0.10.0-001** · _fix_ · frontend, auth, jobs, testing, deploy, webmcp — [Gem refresh](docs/changelog/0.10.0-001-gem-refresh.md).
+  Rails 8.1.4.1, puma 8.1.2, rack 3.2.9, sqlite3 2.10.2, mcp 1.11.0 and the rest
+  of the bundle inside their current majors; `bin/bundler-audit` is clean again.
+- **0.10.0-002** · _fix_ · frontend, testing — [npm refresh](docs/changelog/0.10.0-002-npm-refresh.md).
+  React 19.3.1, Inertia 3.11, Vite 8.3.8, Vitest 5.1 and undici 8.13; `npm audit`
+  is clean again.
+- **0.10.0-003** · _fix_ · deploy, ci — [Ruby 4.0.10](docs/changelog/0.10.0-003-ruby-4-0-10.md).
+  Fixes CVE-2026-132825. Moves ruby/setup-ruby to v1.343.0 in the same step,
+  because v1.326.0 cannot install it, and actions/setup-node to v7.1.0.
+
 ## 0.8.1
 
 - **0.8.1-001** · _fix_ · deploy — [Drop the SQLite file precompile leaves in the image](docs/changelog/0.8.1-001-drop-precompile-sqlite.md).
