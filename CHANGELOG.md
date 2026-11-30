@@ -5,6 +5,13 @@ Human-readable index of the agent-executable entries under
 instructions an agent applies to a downstream app — see the README there for the
 filter+apply algorithm.
 
+## 0.10.2
+
+- **0.10.2-001** · _fix_ · webmcp — [Report unexpected tool exceptions](docs/changelog/0.10.2-001-report-tool-exceptions.md).
+  An exception inside a tool, other than `ApplicationTool::Error`, vanished
+  behind "Internal error". It is now reported once through `Rails.error` with
+  the tool name, and without the tool's arguments, as context.
+
 ## 0.10.1
 
 - **0.10.1-001** · _fix_ · frontend — [Keep page tests out of the bundles and repair the SSR build](docs/changelog/0.10.1-001-page-bundle-and-ssr-build.md).
