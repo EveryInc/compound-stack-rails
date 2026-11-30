@@ -5,6 +5,13 @@ Human-readable index of the agent-executable entries under
 instructions an agent applies to a downstream app — see the README there for the
 filter+apply algorithm.
 
+## 0.12.0
+
+- **0.12.0-001** · _fix_ · auth — [Sign-out history, return address, and session rows](docs/changelog/0.12.0-001-sign-out-history-return-url-session-rows.md).
+  Sign-out clears Inertia's encrypted page history, only a GET request is kept
+  as the address to return to after sign-in, and signing in again replaces the
+  browser's previous session row.
+
 ## 0.11.3
 
 - **0.11.3-001** · _fix_ · webmcp — [Reload the page after a tool writes](docs/changelog/0.11.3-001-webmcp-reload-after-write.md).
