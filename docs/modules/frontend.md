@@ -18,8 +18,16 @@ with SSR wired but off by default.
   disabled by default; `config.ssr_timeout` (2 seconds, `INERTIA_SSR_TIMEOUT` to
   override, blank means the default) bounds the SSR HTTP call, and
   `config/initializers/inertia_ssr_reply.rb` sends an unusable reply down the same
-  fallback to client-side rendering as any other SSR failure. See
-  `INERTIA_SSR_ENABLED` / `npm run build:ssr`.
+  fallback to client-side rendering as any other SSR failure.
+- Enabling SSR is **not env-only**. `npm run build:ssr` writes
+  `public/vite-ssr/ssr.js` and `INERTIA_SSR_ENABLED=true` makes Rails call it, but
+  the app must also run that bundle with Node (it listens on port 13714). The
+  bundle imports its packages from `node_modules` at run time. The production
+  image runs neither `build:ssr` nor a server, and ships no Node or
+  `node_modules`, so without that deployment work pages stay client-rendered.
+- Page tests sit beside their pages. Both entrypoints leave
+  `*.{test,spec}.tsx` out of the page glob so tests never reach a bundle;
+  the `pages` shorthand of `@inertiajs/vite` cannot do that.
 - Inertia DevTools is off (`config.devtools.enabled = false`): the gem turns it on
   in development, which `bin/tunnel` exposes publicly.
 - With `inertia_rails` 3.23 and Inertia.js 3.6+, a tab left open across a deploy
@@ -52,3 +60,5 @@ with SSR wired but off by default.
 - `bin/dev` boots web + Vite; `GET /` renders an Inertia page (200 + component).
 - `npm run check` is green; `bin/rails test test/controllers/home_controller_test.rb`
   and `test/initializers/inertia_ssr_test.rb` pass.
+- `app/frontend/test/page_bundle.test.ts` and `test/frontend/ssr_build_test.rb`
+  pass: no test code in either bundle, and `npm run build:ssr` works.

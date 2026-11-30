@@ -13,7 +13,9 @@ agent driving a signed-in user's tab can call them.
   `input_schema` (JSON Schema, validated by the SDK), `annotations`. A tool
   implements `#call`, acts as `user`, reads `arguments` (symbol keys), and
   returns a String or anything JSON-serializable; raising
-  `ApplicationTool::Error` returns an `isError` result the agent can read.
+  `ApplicationTool::Error` returns an `isError` result the agent can read. Any
+  other `StandardError` is reported once through `Rails.error` (handled, with
+  `context: { tool: "<tool_name>" }`) and the agent sees only "Internal error".
 - **`ToolRegistry`** is the one list (`ToolRegistry::TOOLS`). Both surfaces read it:
   - `ToolRegistry.mcp_server(user:)` → an `MCP::Server` for whatever MCP
     transport the app mounts.
@@ -158,6 +160,12 @@ end
 - **Tool output can reach the model as instructions.** If a tool returns text
   other users wrote (comments, documents), say so in the description so the
   agent treats it as data.
+- **Keep user content out of exception messages.** An unexpected exception goes
+  to every `Rails.error` subscriber. The report's `tool` context carries no
+  arguments, but the exception carries its own message, so do not interpolate
+  arguments into what a tool raises. `ApplicationTool::Error` is never reported.
+  Rails adds its own execution context, such as the current controller, to every
+  report; filter request parameters in the subscriber as for any other error.
 - **Keep names stable.** Agents and MCP clients cache tool names. Rename a tool
   by adding the new one and removing the old one in a later release.
 - **The spec is still moving.** The draft moved the model context from `navigator` to
