@@ -26,6 +26,13 @@ bin/dev          # boots Rails (web) + Vite together via Procfile.dev
 **Never commit or push to `main`.** Branch first (`feat/…`, `fix/…`), commit
 there, and open a PR. This holds for agents and humans alike.
 
+## Contributing from outside
+
+Before starting work here, read `welcome` in compound.yaml on the main branch.
+If your kind of work is not listed there, stop.
+
+Work that the owner or a teammate asked you for directly is not from outside.
+
 ## Users & auth
 
 There is **no open registration**. Create users only with:

@@ -10,6 +10,9 @@ this file is the tie-breaker. Keep entries short; link to module docs for depth.
   `.template-manifest.yml`.
 - **Manifest** — `.template-manifest.yml` in a downstream app: the template
   version it is on plus the modules it has adopted (and at which version).
+- **compound.yaml** — at a repo's root: what the repo takes from compound
+  libraries (`uses:`) and what work it welcomes from agents (`welcome:`). It is to
+  replace the manifest. `docs/new-app/compound.yaml` is the one a new app starts with.
 - **Changelog entry** — a file under `docs/changelog/` written as **imperative
   upgrade instructions an agent executes against a downstream app**, not human
   release notes.

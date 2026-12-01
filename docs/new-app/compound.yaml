@@ -1,0 +1,29 @@
+# What this repo takes from compound libraries, and what work it welcomes from agents.
+# A new app starts from this file: cp docs/new-app/compound.yaml compound.yaml
+
+uses:
+  # The stack this app was cloned from. ref is the template_version it is on.
+  - source: https://github.com/EveryInc/compound-stack-rails
+    ref: 0.13.1
+    modules:
+      - frontend
+      - auth
+      - jobs
+      - testing
+      - ci
+      - deploy
+      - ruby_llm
+      - serialization
+      - riffrec
+      - agent-conventions
+      - ruby_native
+      - copse
+      - geneva_drive
+      - pwa
+      - feature_flags
+      - webmcp
+
+# No welcome terms yet, so outside work is refused. The owner writes them;
+# https://github.com/EveryInc/compound-stack-rails/blob/main/compound.yaml shows the shape.
+welcome:
+  not_listed: refused

@@ -25,6 +25,17 @@ is valid semver, every adopted-at value is valid semver no newer than
 `template_version`, and (for the template itself) the keys match `docs/modules/*.md`
 1:1.
 
+## compound.yaml
+
+`compound.yaml` (repo root) is to take over from this file. It lists what a repo
+takes under `uses:` and what work it welcomes under `welcome:`. For a stack,
+`ref` is the `template_version` and `modules` are the adopted modules:
+`docs/new-app/compound.yaml` is the filled-in one for a new app, held to this
+manifest by `test/template/compound_file_test.rb`.
+
+Until apps have moved over, upgrade agents keep reading `.template-manifest.yml`,
+and an app bumps `ref` together with `template_version`.
+
 ## Born-complete (R7)
 
 The template ships its **own** manifest listing **every** module at the current
@@ -38,6 +49,16 @@ has actually adopted. Adopting a module (see each module doc's "Adopt into an
 existing app") means adding its key at the current `template_version`.
 
 ## Renaming a clone
+
+Replace `compound.yaml` with the one new apps start from, so this repo's welcome
+terms don't come along:
+
+```sh
+cp docs/new-app/compound.yaml compound.yaml
+```
+
+Write the app its own README too. This one's badges and closing strip are about
+the stack.
 
 The template's app module is `CompoundStackRails` (from the repo name). A new app
 renames it — update `config/application.rb`, `config/database.yml` database names,
