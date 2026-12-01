@@ -1,7 +1,7 @@
 # compound-stack-rails
 
 [![Every Frontier: Compound Library](https://frontier.every.to/badge/v2/compound-library.svg)](https://frontier.every.to/libraries?utm_source=frontier&utm_medium=readme&utm_content=compound-stack-rails_badge)
-[![Compound Engineering: agents welcome](https://frontier.every.to/badge/v2/agents-welcome.svg)](compound.yaml)
+[![Agents welcome](https://frontier.every.to/badge/v2/welcome.svg)](compound.yaml)
 
 The canonical Rails starter the fleet converges on: **Rails 8.1 + Inertia/React +
 Kamal + the house libraries**, structured as independently adoptable modules, with
