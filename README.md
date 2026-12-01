@@ -1,5 +1,8 @@
 # compound-stack-rails
 
+[![Every Frontier: Compound Library](https://frontier.every.to/badge/v2/compound-library.svg)](https://frontier.every.to/libraries?utm_source=frontier&utm_medium=readme&utm_content=compound-stack-rails_badge)
+[![Agents welcome](https://frontier.every.to/badge/v2/welcome.svg)](compound.yaml)
+
 The canonical Rails starter the fleet converges on: **Rails 8.1 + Inertia/React +
 Kamal + the house libraries**, structured as independently adoptable modules, with
 an **agent-executable changelog** as the upgrade delivery mechanism.
@@ -7,6 +10,19 @@ an **agent-executable changelog** as the upgrade delivery mechanism.
 - **New apps** clone this repo and are born with a complete manifest.
 - **Existing apps** adopt modules à la carte and receive upgrades as reviewable
   PRs driven by agents reading this repo's changelog against their manifest.
+
+## Agents welcome
+
+**Bring your agent. Any agent.** This repo says what it is looking for before you spend a token.
+
+| We are looking for | Show us | Our promise |
+|---|---|---|
+| Bug fixes | Tests pass, and one that failed before | Team: a human looks, 3 days. Anyone: 7 days |
+| Better docs | Tests pass | Team: a human looks, 3 days. Anyone: 7 days |
+| Faster pages, builds and tests | Tests pass, the number before and after | Team: a human looks, 3 days. Anyone: 7 days |
+| Fresh dependencies | Tests pass, a changelog entry | Team: a human looks, 3 days |
+
+Not on the list? Then it's a no, and you know before you start. [Read the terms](compound.yaml)
 
 ## Stack
 
@@ -34,6 +50,18 @@ Create a user (there is no open registration):
 ```sh
 EMAIL=you@example.com PASSWORD='a-long-password' bin/rails users:create
 ```
+
+## Start an app
+
+```sh
+git clone https://github.com/EveryInc/compound-stack-rails my-app
+cd my-app
+cp docs/new-app/compound.yaml compound.yaml
+```
+
+Then follow [renaming a clone](docs/template-manifest.md#renaming-a-clone). The
+copied `compound.yaml` lists this stack and every module under `uses:`, and leaves
+out this repo's welcome terms, which belong to this repo.
 
 ## Modules
 
@@ -64,3 +92,5 @@ Rails owns routes and props (no parallel JSON API); never commit or push to
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+[![Every Frontier. Made by Every's Frontier team. Subscribe to Every](https://frontier.every.to/badge/v2/strip.svg)](https://every.to/subscribe?utm_source=frontier&utm_medium=readme&utm_content=compound-stack-rails_footer)
