@@ -5,6 +5,11 @@ Human-readable index of the agent-executable entries under
 instructions an agent applies to a downstream app — see the README there for the
 filter+apply algorithm.
 
+## 0.13.5
+
+- **0.13.5-001** · _refactor_ · ci — [Pin ruby/setup-ruby to v1.345.0](docs/changelog/0.13.5-001-setup-ruby-action.md).
+  The action adds JRuby 9.4.16.0 and Windows MSVC builds.
+
 ## 0.13.1
 
 - **0.13.1-001** · _fix_ · frontend — [Bind the SSR server to loopback](docs/changelog/0.13.1-001-ssr-loopback.md).
