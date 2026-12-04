@@ -45,9 +45,9 @@ with SSR wired but off by default.
   manifest and emits a `modulepreload` for its chunk and for the imports the
   entry's tags do not already load. It emits nothing under the Vite dev server or
   for a page without a chunk.
-- Split `tsconfig.app.json` / `tsconfig.node.json` and `npm run check`
-  (tsc ×2 + Vitest). TypeScript pinned to `^5.7` (the stable end of the fleet's
-  drift), not the generator's 7.x.
+- The template's [package.json](../../package.json) declares the TypeScript version
+  range. `npm run check` checks both `tsconfig.app.json` and `tsconfig.node.json`
+  before running Vitest.
 
 ## Files (the module boundary)
 
@@ -62,7 +62,9 @@ with SSR wired but off by default.
 
 1. Run the `inertia:install` generator (`--framework react --typescript --vite
    --tailwind`), then apply the house conventions above.
-2. Pin TypeScript to `^5.7`; add the split tsconfig + `npm run check`.
+2. Match the template's TypeScript range and add the split tsconfig files and
+   `npm run check` script. For apps upgrading to TypeScript 7, follow the
+   [npm refresh instructions](../changelog/0.7.0-005-npm-refresh.md).
 3. Add the SSR keys (with `ssr_timeout`) + `inertia_ssr_reply.rb`, and the
    `data-server-rendered` branch in the entrypoint (SSR stays off).
 4. Add `inertia_page_preload_tag` to `ApplicationHelper` and call it in the layout
