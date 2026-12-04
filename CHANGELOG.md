@@ -5,6 +5,12 @@ Human-readable index of the agent-executable entries under
 instructions an agent applies to a downstream app — see the README there for the
 filter+apply algorithm.
 
+## 0.13.7
+
+- **0.13.7-001** · _fix_ · frontend, testing — [Refresh PostCSS and frontend test dependencies](docs/changelog/0.13.7-001-frontend-transitives.md).
+  PostCSS fixes slow parsing of long CSS values, tldts refreshes the Public Suffix List used by jsdom's cookie jar,
+  and tinybench and tinyexec fix error and output handling in Vitest's dependencies.
+
 ## 0.13.1
 
 - **0.13.1-001** · _fix_ · frontend — [Bind the SSR server to loopback](docs/changelog/0.13.1-001-ssr-loopback.md).
