@@ -5,6 +5,12 @@ Human-readable index of the agent-executable entries under
 instructions an agent applies to a downstream app — see the README there for the
 filter+apply algorithm.
 
+## 0.13.8
+
+- **0.13.8-001** · _fix_ · ci — [Update RuboCop to 1.93.0 and rubocop-ast to 1.54.0](docs/changelog/0.13.8-001-rubocop.md).
+  RuboCop fixes autocorrections that could drop heredoc bodies or adjacent statements.
+  The template's locked Prism 1.9.0 keeps the existing parser engine.
+
 ## 0.13.1
 
 - **0.13.1-001** · _fix_ · frontend — [Bind the SSR server to loopback](docs/changelog/0.13.1-001-ssr-loopback.md).

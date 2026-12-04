@@ -4,7 +4,7 @@
 uses:
   # The stack this app was cloned from. ref is the template_version it is on.
   - source: https://github.com/EveryInc/compound-stack-rails
-    ref: 0.13.1
+    ref: 0.13.8
     modules:
       - frontend
       - auth
