@@ -5,6 +5,12 @@ Human-readable index of the agent-executable entries under
 instructions an agent applies to a downstream app — see the README there for the
 filter+apply algorithm.
 
+## 0.13.4
+
+- **0.13.4-001** · _refactor_ · testing — [Upgrade the Vitest DOM environment to jsdom 31.0.1](docs/changelog/0.13.4-001-jsdom-31.md).
+  The existing DOM tests pass on Node 24.21.0. Apps that test canvas rendering
+  or image decoding need the new optional backend.
+
 ## 0.13.1
 
 - **0.13.1-001** · _fix_ · frontend — [Bind the SSR server to loopback](docs/changelog/0.13.1-001-ssr-loopback.md).
