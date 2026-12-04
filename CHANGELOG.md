@@ -11,7 +11,7 @@ filter+apply algorithm.
   Puma 8.1.3 hardens TLS and request logging. image_processing 2.2.2 restricts
   operation dispatch and supports processor mixins. The bundle also picks up
   Inertia Rails 3.24.0 and Selenium WebDriver 4.54.0.
-- **0.13.2-002** · _fix_ · auth, ci, deploy — [Patch Action Cable's WebSocket driver](docs/changelog/0.13.2-002-websocket-driver.md).
+- **0.13.2-002** · _fix_ · frontend, auth, jobs, testing, deploy, webmcp, ci — [Patch Action Cable's WebSocket driver](docs/changelog/0.13.2-002-websocket-driver.md).
   websocket-driver 0.9.1 fixes CVE-2026-140015, a memory exhaustion issue after
   a connection closes.
 
