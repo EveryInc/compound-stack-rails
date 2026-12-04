@@ -5,6 +5,13 @@ Human-readable index of the agent-executable entries under
 instructions an agent applies to a downstream app — see the README there for the
 filter+apply algorithm.
 
+## 0.13.2
+
+- **0.13.2-001** · _fix_ · frontend, jobs, testing, deploy — [Update four Ruby dependencies](docs/changelog/0.13.2-001-ruby-dependencies.md).
+  Puma 8.1.3 hardens TLS and request logging. image_processing 2.2.2 restricts
+  operation dispatch and supports processor mixins. The bundle also picks up
+  Inertia Rails 3.24.0 and Selenium WebDriver 4.54.0.
+
 ## 0.13.1
 
 - **0.13.1-001** · _fix_ · frontend — [Bind the SSR server to loopback](docs/changelog/0.13.1-001-ssr-loopback.md).
