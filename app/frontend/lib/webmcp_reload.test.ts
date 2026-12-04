@@ -1,7 +1,7 @@
 // Drives Inertia's real router over a fake HTTP client, because the point of
 // the reloader is what Inertia does to visits that overlap it.
 import { http, HttpCancelledError, type HttpRequestConfig, type HttpResponse, type Page, router } from '@inertiajs/core'
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPropsReloader, type PropsReloader } from './webmcp_reload'
 
 interface Sent {
@@ -17,8 +17,8 @@ let sent: Sent[] = []
 let swaps: Swap[] = []
 let reloader: PropsReloader
 
-const settle = () => new Promise((resolve) => setTimeout(resolve, 10))
-const coalesced = () => new Promise((resolve) => setTimeout(resolve, 160))
+const settle = () => vi.advanceTimersByTimeAsync(10)
+const coalesced = () => vi.advanceTimersByTimeAsync(160)
 const shown = () => swaps[swaps.length - 1]!
 const url = (request: Sent) => new URL(request.config.url).pathname + new URL(request.config.url).search
 const aborted = (request: Sent) => request.config.signal!.aborted
@@ -38,6 +38,7 @@ function pageAt(path: string, props: Record<string, unknown> = {}): Page {
 }
 
 beforeAll(() => {
+  vi.useFakeTimers()
   window.scrollTo = vi.fn() as unknown as typeof window.scrollTo
   http.setClient({
     request: (config) =>
@@ -72,6 +73,10 @@ beforeAll(() => {
       swaps.push({ page, preserveState })
     },
   })
+})
+
+afterAll(() => {
+  vi.useRealTimers()
 })
 
 beforeEach(async () => {
@@ -234,7 +239,7 @@ describe('createPropsReloader', () => {
   it('stops retrying when every attempt is cancelled, until the next write', async () => {
     const off = router.on('start', () => router.cancelAll())
     reloader.request()
-    await new Promise((resolve) => setTimeout(resolve, 1200))
+    await vi.advanceTimersByTimeAsync(1200)
     off()
     expect(sent).toHaveLength(6) // the first attempt and five retries
 

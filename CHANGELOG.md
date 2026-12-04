@@ -5,6 +5,12 @@ Human-readable index of the agent-executable entries under
 instructions an agent applies to a downstream app — see the README there for the
 filter+apply algorithm.
 
+## 0.13.6
+
+- **0.13.6-001** · _refactor_ · webmcp — [Advance the test clock during props reloads](docs/changelog/0.13.6-001-webmcp-reload-test-clock.md).
+  The reloader tests now advance debounce and retry timers. The median clean
+  `npm run check` fell from 12.42 s to 1.22 s across five local pairs.
+
 ## 0.13.1
 
 - **0.13.1-001** · _fix_ · frontend — [Bind the SSR server to loopback](docs/changelog/0.13.1-001-ssr-loopback.md).
