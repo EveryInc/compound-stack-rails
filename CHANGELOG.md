@@ -5,6 +5,12 @@ Human-readable index of the agent-executable entries under
 instructions an agent applies to a downstream app — see the README there for the
 filter+apply algorithm.
 
+## 0.13.3
+
+- **0.13.3-001** · _fix_ · frontend, testing — [Upgrade Vite to 8.4.0 and Vitest to 5.1.2](docs/changelog/0.13.3-001-vite-and-vitest.md).
+  Vite includes worker chunks in the build manifest. Vitest reports global setup
+  errors and transforms each factory-mocked module once.
+
 ## 0.13.1
 
 - **0.13.1-001** · _fix_ · frontend — [Bind the SSR server to loopback](docs/changelog/0.13.1-001-ssr-loopback.md).
