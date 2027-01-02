@@ -39,7 +39,7 @@ registry (`app/tools/`, official `mcp` gem).
 ## Quickstart
 
 ```sh
-bin/setup            # install deps, prepare the database
+bin/setup --skip-server  # install deps and prepare the database without starting bin/dev
 bin/dev              # boot Rails + Vite (open http://localhost:3100)
 bin/rails test       # Ruby suite
 npm run check        # tsc x2 + Vitest
